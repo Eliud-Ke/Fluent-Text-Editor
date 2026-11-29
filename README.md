@@ -23,8 +23,8 @@ A fast, lightweight Windows 11 text & code editor that sits between **Notepad** 
 
 Download the latest installer from the [Releases page](../../releases/latest):
 
-- `Fluent Text Editor_x.y.z_x64-setup.exe` — NSIS installer (per-user, no admin needed)
-- `Fluent Text Editor_x.y.z_x64_en-US.msi` — MSI installer
+- `Fluent.Text.Editor_x.y.z_x64-setup.exe` — NSIS installer (per-user, no admin needed)
+- `Fluent.Text.Editor_x.y.z_x64_en-US.msi` — MSI installer
 - `FluentTextEditor-portable-x64.zip` — single portable `.exe`, no install required
 
 **Requirements:** Windows 10/11 x64 with WebView2 (preinstalled on Windows 11). The terminal uses **PowerShell 7** (`pwsh`) if installed and falls back to Windows PowerShell.
