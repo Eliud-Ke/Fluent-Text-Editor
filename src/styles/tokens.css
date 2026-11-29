@@ -1,0 +1,148 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Fluent Text Editor — Design Tokens
+   Tuned for real Windows 11 Mica / Mica Alt / Acrylic DWM backdrops.
+   Edit this single file to restyle colors, opacity, typography, or syntax!
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --font-ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+  --editor-font-size: 13px;
+  --editor-line-height: 1.65;
+  --sidebar-width: 236px;
+}
+
+/* ── Light Mode (Windows 11 Mica) ── */
+.app-shell[data-theme="light"] {
+  --accent: #0067c0;
+  --accent-hover: #005ba8;
+  --accent-soft: rgba(0, 103, 192, 0.16);
+
+  --text-primary: #1a1b1e;
+  --text-secondary: #565860;
+  --text-muted: #848791;
+
+  /* Transparent frame lets native Windows 11 Mica shine directly through */
+  --shell-bg: transparent;
+  --sidebar-bg: rgba(255, 255, 255, 0.14);
+  --canvas-bg: rgba(255, 255, 255, 0.78);
+  --canvas-border: rgba(0, 0, 0, 0.08);
+  --canvas-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+
+  --hover-bg: rgba(0, 0, 0, 0.048);
+  --active-bg: rgba(0, 0, 0, 0.075);
+
+  --tab-active-bg: rgba(255, 255, 255, 0.86);
+  --tab-border: rgba(0, 0, 0, 0.075);
+
+  --input-bg: rgba(255, 255, 255, 0.70);
+  --input-focus-bg: rgba(255, 255, 255, 0.94);
+  --input-border: rgba(0, 0, 0, 0.12);
+
+  --pill-bg: rgba(252, 252, 254, 0.82);
+  --pill-border: rgba(0, 0, 0, 0.085);
+
+  --flyout-bg: rgba(249, 249, 252, 0.92);
+  --flyout-border: rgba(0, 0, 0, 0.10);
+
+  --term-bg: rgba(247, 248, 252, 0.84);
+  --term-header-bg: rgba(240, 242, 248, 0.62);
+
+  --line-active: rgba(0, 103, 192, 0.055);
+  --selection-bg: rgba(0, 103, 192, 0.18);
+  --match-bg: rgba(245, 184, 65, 0.34);
+  --match-selected-bg: rgba(230, 138, 0, 0.45);
+  --gutter-text: #9598a2;
+  --gutter-active: #27292e;
+  --indent-guide: rgba(0, 0, 0, 0.07);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.19);
+
+  /* Soft, calm syntax highlighting inspired by your reference screenshot */
+  --syn-keyword: #9b3d82;
+  --syn-type: #9a5b13;
+  --syn-function: #2563a8;
+  --syn-property: #3a6a8c;
+  --syn-string: #2c7a49;
+  --syn-number: #1b65a6;
+  --syn-comment: #8a8f98;
+  --syn-operator: #60656e;
+  --syn-meta: #a3521e;
+}
+
+/* ── Dark Mode (Windows 11 Dark Mica) ── */
+.app-shell[data-theme="dark"] {
+  --accent: #60cdff;
+  --accent-hover: #7ad5ff;
+  --accent-soft: rgba(96, 205, 255, 0.18);
+
+  --text-primary: #f3f4f7;
+  --text-secondary: #b4b7c0;
+  --text-muted: #7a7e8a;
+
+  --shell-bg: transparent;
+  --sidebar-bg: rgba(0, 0, 0, 0.12);
+  --canvas-bg: rgba(28, 30, 36, 0.78);
+  --canvas-border: rgba(255, 255, 255, 0.085);
+  --canvas-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+
+  --hover-bg: rgba(255, 255, 255, 0.062);
+  --active-bg: rgba(255, 255, 255, 0.10);
+
+  --tab-active-bg: rgba(46, 49, 58, 0.85);
+  --tab-border: rgba(255, 255, 255, 0.09);
+
+  --input-bg: rgba(38, 41, 49, 0.72);
+  --input-focus-bg: rgba(34, 37, 45, 0.95);
+  --input-border: rgba(255, 255, 255, 0.11);
+
+  --pill-bg: rgba(34, 37, 45, 0.84);
+  --pill-border: rgba(255, 255, 255, 0.11);
+
+  --flyout-bg: rgba(34, 37, 46, 0.94);
+  --flyout-border: rgba(255, 255, 255, 0.12);
+
+  --term-bg: rgba(18, 20, 26, 0.86);
+  --term-header-bg: rgba(28, 31, 39, 0.72);
+
+  --line-active: rgba(96, 205, 255, 0.075);
+  --selection-bg: rgba(96, 205, 255, 0.22);
+  --match-bg: rgba(240, 185, 70, 0.26);
+  --match-selected-bg: rgba(245, 165, 36, 0.48);
+  --gutter-text: #686d7a;
+  --gutter-active: #e2e5ec;
+  --indent-guide: rgba(255, 255, 255, 0.08);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+
+  --syn-keyword: #d896d6;
+  --syn-type: #e9c27d;
+  --syn-function: #7cc4fa;
+  --syn-property: #93d5e6;
+  --syn-string: #8bd49c;
+  --syn-number: #78b9f5;
+  --syn-comment: #767d8a;
+  --syn-operator: #a0a6b3;
+  --syn-meta: #f0a875;
+}
+
+/* ── Material Overrides ── */
+.app-shell[data-material="acrylic"][data-theme="light"] {
+  --canvas-bg: rgba(255, 255, 255, 0.70);
+}
+.app-shell[data-material="acrylic"][data-theme="dark"] {
+  --canvas-bg: rgba(24, 26, 32, 0.72);
+}
+
+.app-shell[data-material="solid"][data-theme="light"] {
+  --shell-bg: #f3f3f5;
+  --sidebar-bg: #f3f3f5;
+  --canvas-bg: #ffffff;
+  --term-bg: #f8f9fb;
+  --term-header-bg: #f0f2f6;
+}
+.app-shell[data-material="solid"][data-theme="dark"] {
+  --shell-bg: #1c1e24;
+  --sidebar-bg: #1c1e24;
+  --canvas-bg: #23262e;
+  --term-bg: #181a20;
+  --term-header-bg: #20232b;
+}

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluent Text Editor</title>
+</head>
+<body>
+  <div id="app" class="app-shell" data-theme="light" data-material="mica">
+    <!-- ═══ Integrated Windows 11 Title Bar + Tab Strip ═══ -->
+    <header class="titlebar" data-tauri-drag-region>
+      <div id="titleLeft" class="title-left" data-tauri-drag-region>
+        <div class="title-brand">
+          <button id="btnToggleSidebar" class="icon-btn" title="Toggle Sidebar / Notepad Mode (Ctrl+B)">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+              <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+              <line x1="6" y1="2.5" x2="6" y2="13.5"/>
+            </svg>
+          </button>
+          <button id="btnWorkspace" class="workspace-btn" title="Open Folder (Ctrl+Shift+O)">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" class="shrink-0">
+              <rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="1.5"/>
+              <path d="M6.5 7H13.5M6.5 10H11.5M6.5 13H9.5" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span id="workspaceLabel" class="workspace-name">Fluent Notepad</span>
+          </button>
+        </div>
+
+        <div id="sidebarTools" class="sidebar-tools">
+          <button id="btnNewInFolder" class="icon-btn" title="New File in Folder">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <line x1="8" y1="3" x2="8" y2="13"/>
+              <line x1="3" y1="8" x2="13" y2="8"/>
+            </svg>
+          </button>
+          <button id="btnOpenFile" class="icon-btn" title="Open File (Ctrl+O)">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.2 4.5A1.3 1.3 0 0 1 3.5 3.2h2.8l1.2 1.3h5a1.3 1.3 0 0 1 1.3 1.3v5.7a1.3 1.3 0 0 1-1.3 1.3h-9a1.3 1.3 0 0 1-1.3-1.3V4.5z"/>
+            </svg>
+          </button>
+          <button id="btnQuickOpen" class="icon-btn" title="Quick Open &amp; Commands (Ctrl+P)">
+            <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <circle cx="7" cy="7" r="4.5"/>
+              <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Strip -->
+      <div class="tab-strip-wrap" data-tauri-drag-region>
+        <div id="tabBar" class="tab-bar"></div>
+        <button id="btnNewTab" class="icon-btn shrink-0" title="New Untitled Tab (Ctrl+N)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <line x1="8" y1="3.5" x2="8" y2="12.5"/>
+            <line x1="3.5" y1="8" x2="12.5" y2="8"/>
+          </svg>
+        </button>
+        <div class="drag-spacer" data-tauri-drag-region></div>
+      </div>
+
+      <!-- Right Toolbar + Native Windows 11 Caption Controls -->
+      <div class="title-right">
+        <div class="window-tools">
+          <button id="btnRunFile" class="icon-btn" title="Run Current File in PowerShell 7 (F5)">
+            <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M4.5 3.1a.7.7 0 0 1 1.06-.6l7.2 4.4a.7.7 0 0 1 0 1.2l-7.2 4.4a.7.7 0 0 1-1.06-.6V3.1z"/>
+            </svg>
+          </button>
+          <button id="btnFind" class="icon-btn" title="Find &amp; Replace (Ctrl+F)">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+              <circle cx="7" cy="7" r="4.3"/>
+              <line x1="10.3" y1="10.3" x2="13.5" y2="13.5"/>
+            </svg>
+          </button>
+          <button id="btnTerminal" class="icon-btn" title="Toggle PowerShell 7 (Ctrl+`)">
+            <svg width="14.5" height="14.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1.8" y="2.5" width="12.4" height="11" rx="2"/>
+              <path d="M4.6 6.2L6.8 8L4.6 9.8M8 10h3.4"/>
+            </svg>
+          </button>
+          <button id="btnSplit" class="icon-btn" title="Toggle Split View (Ctrl+\)">
+            <svg width="14.5" height="14.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+              <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+              <line x1="8" y1="2.5" x2="8" y2="13.5"/>
+            </svg>
+          </button>
+          <button id="btnSettings" class="icon-btn" title="Preferences">
+            <svg width="14.5" height="14.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="8" r="2.2"/>
+              <path d="M8 2.2v1.3M8 12.5v1.3M2.2 8h1.3M12.5 8h1.3M3.9 3.9l.95.95M11.15 11.15l.95.95M12.1 3.9l-.95.95M4.85 11.15l-.95.95"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="caption-controls">
+          <button id="btnMinimize" class="caption-btn" title="Minimize" aria-label="Minimize">
+            <svg width="10" height="10" viewBox="0 0 10 10"><line x1="0" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.05"/></svg>
+          </button>
+          <button id="btnMaximize" class="caption-btn" title="Maximize" aria-label="Maximize">
+            <svg id="iconMaximize" width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="0.7" y="0.7" width="8.6" height="8.6" rx="1.2" stroke="currentColor" stroke-width="1.05"/></svg>
+          </button>
+          <button id="btnClose" class="caption-btn close-btn" title="Close" aria-label="Close">
+            <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.15" stroke-linecap="round">
+              <line x1="1" y1="1" x2="9" y2="9"/>
+              <line x1="9" y1="1" x2="1" y2="9"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ Main Body: Collapsible Sidebar + Elevated Editor Workspace ═══ -->
+    <main class="main-body">
+      <aside id="sidebar" class="sidebar">
+        <div id="fileTree" class="file-tree thin-scroll"></div>
+
+        <!-- Bottom Filter Pill -->
+        <div class="sidebar-footer">
+          <div class="fluent-input filter-box">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" class="input-icon">
+              <line x1="2.5" y1="4" x2="13.5" y2="4"/>
+              <line x1="4.5" y1="8" x2="11.5" y2="8"/>
+              <line x1="6.5" y1="12" x2="9.5" y2="12"/>
+            </svg>
+            <input id="filterInput" type="text" placeholder="Filter" spellcheck="false" />
+            <button id="btnClearFilter" class="clear-btn hidden" title="Clear filter">✕</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Drag-resize handle for sidebar -->
+      <div id="sidebarResizer" class="sidebar-resizer" title="Drag to resize sidebar"></div>
+
+      <!-- Editor Area + PowerShell 7 Drawer + Bottom Floating Status Pill -->
+      <section class="workspace-area">
+        <div id="panesRow" class="panes-row">
+          <!-- Primary Elevated Editor Canvas -->
+          <div id="primaryCanvas" class="editor-canvas">
+            <div id="editorHost" class="editor-host"></div>
+
+            <!-- Floating Fluent Find & Replace Flyout -->
+            <div id="findFlyout" class="fluent-flyout find-flyout hidden">
+              <div class="find-row">
+                <button id="btnToggleReplace" class="icon-btn sm" title="Toggle Replace (Ctrl+H)">
+                  <svg id="replaceChevron" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M4.5 2.5L8 6L4.5 9.5"/>
+                  </svg>
+                </button>
+                <div class="fluent-input find-input-wrap">
+                  <input id="findInput" type="text" placeholder="Find" spellcheck="false" />
+                  <span id="findCount" class="find-count">0/0</span>
+                </div>
+                <button id="btnFindCase" class="icon-btn sm text-toggle" title="Match Case">Aa</button>
+                <button id="btnFindPrev" class="icon-btn sm" title="Previous Match (Shift+Enter)">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10l4-4 4 4"/></svg>
+                </button>
+                <button id="btnFindNext" class="icon-btn sm" title="Next Match (Enter)">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
+                </button>
+                <button id="btnCloseFind" class="icon-btn sm" title="Close (Esc)">✕</button>
+              </div>
+              <div id="replaceRow" class="find-row hidden">
+                <div class="replace-spacer"></div>
+                <div class="fluent-input find-input-wrap">
+                  <input id="replaceInput" type="text" placeholder="Replace" spellcheck="false" />
+                </div>
+                <button id="btnReplaceOne" class="fluent-btn sm" title="Replace Current">Replace</button>
+                <button id="btnReplaceAll" class="fluent-btn sm" title="Replace All">All</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Draggable Split View Center Divider -->
+          <div id="splitDivider" class="split-divider hidden" title="Drag to resize · Double-click to reset 50/50">
+            <div class="split-divider-track"></div>
+            <div class="split-divider-grip"></div>
+          </div>
+          <div id="ratioBadge" class="ratio-badge">50% | 50%</div>
+
+          <!-- Optional Split Secondary Pane -->
+          <div id="splitCanvas" class="editor-canvas split-canvas hidden">
+            <div class="split-header">
+              <div class="split-title-wrap">
+                <span class="split-dot"></span>
+                <select id="splitFileSelect" class="split-select" title="Choose tab for split view"></select>
+              </div>
+              <button id="btnCloseSplit" class="icon-btn sm" title="Close Split View">✕</button>
+            </div>
+            <div id="splitEditorHost" class="editor-host"></div>
+          </div>
+
+          <!-- Compact Fluent Preferences Flyout -->
+          <div id="settingsFlyout" class="fluent-flyout settings-flyout hidden">
+            <div class="flyout-header">
+              <span class="flyout-title">Appearance &amp; Preferences</span>
+              <button id="btnCloseSettings" class="icon-btn sm">✕</button>
+            </div>
+
+            <div class="setting-group">
+              <span class="setting-label">Mode</span>
+              <div class="segmented" data-setting="theme">
+                <button data-val="system">System</button>
+                <button data-val="light">Light</button>
+                <button data-val="dark">Dark</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-row">
+                <span id="themeGridLabel" class="setting-label">Dark Themes</span>
+                <span id="activeThemeName" class="setting-badge">Fluent</span>
+              </div>
+              <div id="themeGrid" class="theme-grid"></div>
+            </div>
+
+            <div class="setting-group">
+              <span class="setting-label">Windows Material</span>
+              <div class="segmented" data-setting="material">
+                <button data-val="mica">Mica</button>
+                <button data-val="mica-alt">Alt</button>
+                <button data-val="acrylic">Acrylic</button>
+                <button data-val="solid">Solid</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <span class="setting-label">Code Font</span>
+              <div class="segmented" data-setting="fontFamily">
+                <button data-val="cascadia">Cascadia</button>
+                <button data-val="jetbrains">JetBrains</button>
+                <button data-val="fira">Fira</button>
+                <button data-val="consolas">Consolas</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Editor Size</span>
+              <div class="stepper">
+                <button id="btnFontDec" class="icon-btn sm">−</button>
+                <span id="fontSizeLabel" class="stepper-val">13px</span>
+                <button id="btnFontInc" class="icon-btn sm">+</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Terminal Size</span>
+              <div class="stepper">
+                <button id="btnTermFontDec" class="icon-btn sm">−</button>
+                <span id="termFontSizeLabel" class="stepper-val">12px</span>
+                <button id="btnTermFontInc" class="icon-btn sm">+</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Line Numbers</span>
+              <button id="swLineNumbers" class="fluent-switch on" role="switch" aria-checked="true"></button>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Word Wrap</span>
+              <button id="swWrap" class="fluent-switch" role="switch" aria-checked="false"></button>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Status Pill</span>
+              <button id="swStatusPill" class="fluent-switch on" role="switch" aria-checked="true"></button>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Auto-Save on Blur</span>
+              <button id="swAutoSave" class="fluent-switch" role="switch" aria-checked="false"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resizable Frameless PowerShell 7 Drawer (Ctrl+`) -->
+        <div id="termResizer" class="term-resizer hidden" title="Drag to resize PowerShell 7 height">
+          <div class="term-resizer-pill"></div>
+        </div>
+        <div id="pwshDrawer" class="pwsh-drawer hidden">
+          <!-- Floating hover controls (appear cleanly on terminal hover) -->
+          <div class="pwsh-floating-actions">
+            <button id="btnTermClear" class="icon-btn sm" title="Clear (cls)">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <path d="M3 4h10M5.5 4V2.8h5V4M4.5 4l.7 9h5.6l.7-9"/>
+              </svg>
+            </button>
+            <button id="btnTermRestart" class="icon-btn sm" title="Restart PowerShell 7">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 8a5 5 0 1 1-1.46-3.54L13 6"/>
+                <path d="M13 2.8V6H9.8"/>
+              </svg>
+            </button>
+            <button id="btnTermMinimize" class="icon-btn sm" title="Minimize — keep session running (Ctrl+`)">
+              <svg width="10" height="10" viewBox="0 0 10 10"><line x1="1" y1="5" x2="9" y2="5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+            </button>
+            <button id="btnTermClose" class="icon-btn sm term-close-btn" title="Close &amp; end PowerShell session">
+              <svg width="9.5" height="9.5" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/>
+                <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/>
+              </svg>
+            </button>
+          </div>
+          <div id="terminalHost" class="pwsh-host"></div>
+        </div>
+
+        <!-- Bottom Floating Status Pill -->
+        <footer id="statusRow" class="status-row">
+          <div id="toastMsg" class="toast-msg"></div>
+          <div id="statusPill" class="status-pill">
+            <span id="pillGit" class="pill-item hidden" title="Git Branch">
+              <svg width="11.5" height="11.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <circle cx="5" cy="4" r="1.6"/>
+                <circle cx="5" cy="12" r="1.6"/>
+                <circle cx="11.5" cy="6.5" r="1.6"/>
+                <path d="M5 5.6v4.8M11.5 8.1c0 2-2.5 2.3-6.5 2.3"/>
+              </svg>
+              <span id="pillGitName">main</span>
+            </span>
+            <span id="pillPos" class="pill-item tabular" title="Cursor Position">Ln 1, Col 1</span>
+            <button id="pillIndent" class="pill-item" title="Click to toggle Spaces: 2 / 4">Spaces: 2</button>
+            <span id="pillEncoding" class="pill-item" title="Encoding">UTF-8</span>
+            <button id="pillEol" class="pill-item" title="Click to toggle CRLF / LF">CRLF</button>
+            <span id="pillLang" class="pill-item pill-lang" title="Syntax Language">Plain Text</span>
+            <span class="pill-sep"></span>
+            <button id="pillTermBtn" class="pill-item pill-icon" title="Toggle PowerShell 7 (Ctrl+`)">
+              <svg width="12.5" height="12.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 5l3.5 3L3 11M8 11h5"/>
+              </svg>
+            </button>
+            <button id="pillWrapBtn" class="pill-item pill-icon" title="Toggle Word Wrap (Alt+Z)">
+              <svg width="12.5" height="12.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.5 4h11M2.5 8h8.5a2 2 0 1 1 0 4H8.5M9.8 10.5L8.2 12l1.6 1.5M2.5 12h3"/>
+              </svg>
+            </button>
+            <button id="pillZenBtn" class="pill-item pill-icon" title="Toggle Notepad Focus Mode (Ctrl+B)">
+              <svg width="12.5" height="12.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+                <line x1="5.5" y1="2.5" x2="5.5" y2="13.5"/>
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </section>
+    </main>
+
+    <!-- ═══ Floating Quick Open & Command Palette (Ctrl+P) ═══ -->
+    <div id="quickOpenOverlay" class="modal-overlay hidden">
+      <div class="fluent-flyout quick-open-card">
+        <div class="quick-open-header">
+          <div class="fluent-input quick-open-input-wrap">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color: var(--accent);">
+              <circle cx="7" cy="7" r="4.5"/>
+              <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"/>
+            </svg>
+            <input id="quickOpenInput" type="text" placeholder="Jump to file, :line, or >action..." spellcheck="false" />
+            <span class="kbd-hint">Esc</span>
+          </div>
+        </div>
+        <div id="quickOpenList" class="quick-open-list thin-scroll"></div>
+      </div>
+    </div>
+
+    <!-- ═══ Floating Folder-Wide Search Modal (Ctrl+Shift+F) ═══ -->
+    <div id="folderSearchOverlay" class="modal-overlay hidden">
+      <div class="fluent-flyout folder-search-card">
+        <div class="quick-open-header">
+          <div class="fluent-input quick-open-input-wrap">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color: var(--accent);">
+              <circle cx="7" cy="7" r="4.5"/>
+              <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"/>
+            </svg>
+            <input id="folderSearchInput" type="text" placeholder="Search across all files in folder..." spellcheck="false" />
+            <span id="folderSearchCount" class="find-count"></span>
+            <button id="btnFolderSearchCase" class="icon-btn sm text-toggle" title="Match Case">Aa</button>
+            <span class="kbd-hint">Esc</span>
+          </div>
+        </div>
+        <div id="folderSearchList" class="folder-search-list thin-scroll"></div>
+      </div>
+    </div>
+
+    <!-- ═══ Inline Fluent Prompt Dialog (New File / Rename) ═══ -->
+    <div id="promptOverlay" class="modal-overlay hidden">
+      <div class="fluent-flyout prompt-card">
+        <div id="promptTitle" class="prompt-title">New File</div>
+        <div class="fluent-input prompt-input-wrap">
+          <input id="promptInput" type="text" spellcheck="false" />
+        </div>
+        <div class="prompt-actions">
+          <button id="btnPromptCancel" class="fluent-btn">Cancel</button>
+          <button id="btnPromptConfirm" class="fluent-btn primary">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Context Menu for Sidebar Tree ═══ -->
+    <div id="treeContextMenu" class="fluent-flyout context-menu hidden"></div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

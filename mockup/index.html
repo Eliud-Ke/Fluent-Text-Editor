@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluent Text Editor — Windows 11 Mockup</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #14161b;
+      --card: #1b1e25;
+      --border: rgba(255, 255, 255, 0.1);
+      --foreground: #f3f4f6;
+      --muted-foreground: #9ca3af;
+      --primary: #0078d4;
+      --primary-foreground: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    /* ── Simulated Windows 11 OS Theme Tokens (scoped to preview stage, never :root) ── */
+    .win-stage {
+      --win-font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+      --win-mono: 'Cascadia Code', 'Cascadia Mono', 'Consolas', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --win-accent: #0067c0;
+      --win-accent-soft: rgba(0, 103, 192, 0.14);
+      --win-text: #1c1c1e;
+      --win-text-secondary: #5c5c63;
+      --win-text-muted: #8a8a93;
+      --win-frame-bg: rgba(243, 243, 245, 0.62);
+      --win-sidebar-bg: rgba(240, 240, 244, 0.42);
+      --win-canvas-bg: rgba(255, 255, 255, 0.78);
+      --win-canvas-border: rgba(0, 0, 0, 0.08);
+      --win-window-border: rgba(255, 255, 255, 0.72);
+      --win-window-outer: rgba(0, 0, 0, 0.14);
+      --win-hover: rgba(0, 0, 0, 0.05);
+      --win-active: rgba(0, 0, 0, 0.075);
+      --win-tab-active: rgba(255, 255, 255, 0.86);
+      --win-tab-border: rgba(0, 0, 0, 0.07);
+      --win-input-bg: rgba(255, 255, 255, 0.72);
+      --win-input-border: rgba(0, 0, 0, 0.12);
+      --win-pill-bg: rgba(252, 252, 253, 0.82);
+      --win-pill-border: rgba(0, 0, 0, 0.09);
+      --win-flyout-bg: rgba(250, 250, 252, 0.88);
+      --win-line-active: rgba(0, 103, 192, 0.055);
+      --win-indent: rgba(0, 0, 0, 0.08);
+      --win-gutter: #9a9aa2;
+      --win-gutter-active: #2e2e32;
+      --win-scrollbar: rgba(0, 0, 0, 0.18);
+      --win-taskbar-bg: rgba(243, 243, 247, 0.74);
+      --win-taskbar-border: rgba(255, 255, 255, 0.6);
+      --win-blur: 42px;
+      --win-saturate: 165%;
+
+      /* Syntax Palette — Light (soft harmonious palette inspired by reference screenshot) */
+      --syn-kw: #9b3d82;
+      --syn-type: #9a5b13;
+      --syn-fn: #2b6cb0;
+      --syn-prop: #3d6d8f;
+      --syn-str: #2f7d4b;
+      --syn-num: #1e6aa8;
+      --syn-comment: #8b8f96;
+      --syn-punct: #63676e;
+      --syn-attr: #a3521e;
+    }
+
+    .win-stage[data-theme="dark"] {
+      --win-accent: #60cdff;
+      --win-accent-soft: rgba(96, 205, 255, 0.16);
+      --win-text: #f3f3f5;
+      --win-text-secondary: #b4b6be;
+      --win-text-muted: #7b7e88;
+      --win-frame-bg: rgba(28, 30, 36, 0.68);
+      --win-sidebar-bg: rgba(24, 26, 32, 0.46);
+      --win-canvas-bg: rgba(26, 28, 34, 0.80);
+      --win-canvas-border: rgba(255, 255, 255, 0.085);
+      --win-window-border: rgba(255, 255, 255, 0.14);
+      --win-window-outer: rgba(0, 0, 0, 0.55);
+      --win-hover: rgba(255, 255, 255, 0.065);
+      --win-active: rgba(255, 255, 255, 0.10);
+      --win-tab-active: rgba(44, 47, 56, 0.86);
+      --win-tab-border: rgba(255, 255, 255, 0.09);
+      --win-input-bg: rgba(38, 41, 49, 0.72);
+      --win-input-border: rgba(255, 255, 255, 0.11);
+      --win-pill-bg: rgba(34, 37, 45, 0.84);
+      --win-pill-border: rgba(255, 255, 255, 0.11);
+      --win-flyout-bg: rgba(36, 39, 48, 0.92);
+      --win-line-active: rgba(96, 205, 255, 0.075);
+      --win-indent: rgba(255, 255, 255, 0.08);
+      --win-gutter: #666a75;
+      --win-gutter-active: #e2e4ea;
+      --win-scrollbar: rgba(255, 255, 255, 0.18);
+      --win-taskbar-bg: rgba(26, 28, 34, 0.76);
+      --win-taskbar-border: rgba(255, 255, 255, 0.09);
+
+      /* Syntax Palette — Dark */
+      --syn-kw: #d896d6;
+      --syn-type: #e9c27d;
+      --syn-fn: #7cc4fa;
+      --syn-prop: #93d5e6;
+      --syn-str: #8bd49c;
+      --syn-num: #78b9f5;
+      --syn-comment: #767d8a;
+      --syn-punct: #a0a6b3;
+      --syn-attr: #f0a875;
+    }
+
+    /* Material Variations */
+    .win-stage[data-material="mica"][data-theme="light"] {
+      --win-frame-bg: rgba(243, 244, 248, 0.84);
+      --win-sidebar-bg: rgba(243, 244, 248, 0.74);
+      --win-canvas-bg: rgba(255, 255, 255, 0.94);
+      --win-blur: 64px;
+      --win-saturate: 130%;
+    }
+    .win-stage[data-material="mica"][data-theme="dark"] {
+      --win-frame-bg: rgba(30, 32, 38, 0.86);
+      --win-sidebar-bg: rgba(30, 32, 38, 0.78);
+      --win-canvas-bg: rgba(32, 34, 40, 0.94);
+      --win-blur: 64px;
+      --win-saturate: 130%;
+    }
+    .win-stage[data-material="solid"][data-theme="light"] {
+      --win-frame-bg: #f3f3f5;
+      --win-sidebar-bg: #f3f3f5;
+      --win-canvas-bg: #ffffff;
+      --win-blur: 0px;
+      --win-saturate: 100%;
+    }
+    .win-stage[data-material="solid"][data-theme="dark"] {
+      --win-frame-bg: #1e2026;
+      --win-sidebar-bg: #1e2026;
+      --win-canvas-bg: #24262e;
+      --win-blur: 0px;
+      --win-saturate: 100%;
+    }
+
+    /* ── Simulated Desktop Wallpapers ── */
+    .win-desktop {
+      position: relative;
+      overflow: hidden;
+      font-family: var(--win-font);
+      color: var(--win-text);
+      transition: background 0.4s ease;
+    }
+
+    /* Warm Bokeh — faithful to user's macOS screenshot backdrop */
+    .win-desktop[data-wallpaper="bokeh"] {
+      background:
+        radial-gradient(circle at 12% 24%, rgba(64, 96, 84, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(255, 198, 134, 0.92) 0%, transparent 46%),
+        radial-gradient(circle at 92% 72%, rgba(212, 130, 92, 0.88) 0%, transparent 44%),
+        radial-gradient(circle at 52% 48%, rgba(255, 240, 224, 0.95) 0%, transparent 55%),
+        radial-gradient(circle at 26% 86%, rgba(92, 126, 98, 0.82) 0%, transparent 48%),
+        radial-gradient(circle at 66% 88%, rgba(236, 174, 126, 0.85) 0%, transparent 50%),
+        linear-gradient(135deg, #4f6458 0%, #c8b6a2 48%, #c98664 100%);
+    }
+    .win-stage[data-theme="dark"] .win-desktop[data-wallpaper="bokeh"] {
+      background:
+        radial-gradient(circle at 14% 24%, rgba(44, 78, 72, 0.9) 0%, transparent 48%),
+        radial-gradient(circle at 82% 22%, rgba(164, 96, 54, 0.82) 0%, transparent 46%),
+        radial-gradient(circle at 86% 80%, rgba(124, 58, 44, 0.85) 0%, transparent 46%),
+        radial-gradient(circle at 46% 52%, rgba(62, 54, 68, 0.85) 0%, transparent 55%),
+        radial-gradient(circle at 24% 85%, rgba(36, 62, 58, 0.88) 0%, transparent 48%),
+        linear-gradient(135deg, #1b2726 0%, #2b2429 52%, #3a231c 100%);
+    }
+
+    /* Windows 11 Bloom */
+    .win-desktop[data-wallpaper="bloom"] {
+      background:
+        radial-gradient(ellipse 55% 65% at 54% 48%, rgba(255, 255, 255, 0.92) 0%, rgba(168, 212, 255, 0.72) 38%, transparent 70%),
+        radial-gradient(ellipse 65% 55% at 32% 62%, rgba(48, 128, 242, 0.82) 0%, transparent 62%),
+        radial-gradient(ellipse 60% 60% at 72% 38%, rgba(96, 174, 255, 0.84) 0%, transparent 62%),
+        radial-gradient(circle at 50% 82%, rgba(24, 78, 186, 0.72) 0%, transparent 56%),
+        linear-gradient(145deg, #dceeff 0%, #b4d8fc 52%, #8ec0f8 100%);
+    }
+    .win-stage[data-theme="dark"] .win-desktop[data-wallpaper="bloom"] {
+      background:
+        radial-gradient(ellipse 52% 60% at 55% 46%, rgba(56, 146, 255, 0.65) 0%, rgba(26, 76, 188, 0.42) 42%, transparent 72%),
+        radial-gradient(ellipse 60% 52% at 34% 62%, rgba(14, 54, 152, 0.78) 0%, transparent 64%),
+        radial-gradient(ellipse 54% 52% at 72% 36%, rgba(88, 168, 255, 0.45) 0%, transparent 58%),
+        radial-gradient(circle at 50% 84%, rgba(16, 36, 98, 0.8) 0%, transparent 60%),
+        linear-gradient(145deg, #060b18 0%, #0c1830 50%, #071022 100%);
+    }
+
+    /* Nordic Studio Mist */
+    .win-desktop[data-wallpaper="mist"] {
+      background:
+        radial-gradient(circle at 22% 26%, rgba(186, 206, 224, 0.75) 0%, transparent 52%),
+        radial-gradient(circle at 78% 72%, rgba(212, 204, 226, 0.7) 0%, transparent 52%),
+        linear-gradient(135deg, #dfe6ee 0%, #eaedf2 50%, #dde2ec 100%);
+    }
+    .win-stage[data-theme="dark"] .win-desktop[data-wallpaper="mist"] {
+      background:
+        radial-gradient(circle at 22% 26%, rgba(44, 62, 86, 0.7) 0%, transparent 55%),
+        radial-gradient(circle at 78% 74%, rgba(58, 48, 76, 0.65) 0%, transparent 55%),
+        linear-gradient(135deg, #12161e 0%, #171a22 50%, #131620 100%);
+    }
+
+    /* ── Windows 11 App Window ── */
+    .win-window {
+      position: relative;
+      border-radius: 12px;
+      background: var(--win-frame-bg);
+      backdrop-filter: blur(var(--win-blur)) saturate(var(--win-saturate));
+      -webkit-backdrop-filter: blur(var(--win-blur)) saturate(var(--win-saturate));
+      border: 1px solid var(--win-window-outer);
+      box-shadow:
+        inset 0 1px 0 var(--win-window-border),
+        0 28px 70px -12px rgba(0, 0, 0, 0.34),
+        0 8px 24px -4px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Subtle Acrylic micro-noise overlay */
+    .win-window::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
+    }
+
+    .win-window > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Windows 11 Caption Buttons */
+    .win-caption-btn {
+      width: 44px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--win-text);
+      transition: background 0.12s ease, color 0.12s ease;
+      cursor: pointer;
+    }
+    .win-caption-btn:hover {
+      background: var(--win-hover);
+    }
+    .win-caption-btn.close-btn:hover {
+      background: #c42b1c;
+      color: #ffffff;
+    }
+
+    /* Icon buttons */
+    .win-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--win-text-secondary);
+      transition: background 0.12s ease, color 0.12s ease;
+      cursor: pointer;
+    }
+    .win-icon-btn:hover {
+      background: var(--win-hover);
+      color: var(--win-text);
+    }
+    .win-icon-btn.active {
+      background: var(--win-active);
+      color: var(--win-accent);
+    }
+
+    /* Sidebar & WinUI 3 Selection Indicator Pill */
+    .win-sidebar {
+      width: 236px;
+      background: var(--win-sidebar-bg);
+      transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease, padding 0.22s ease;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .win-sidebar.collapsed {
+      width: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tree-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 29px;
+      padding-right: 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: var(--win-text);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tree-row:hover {
+      background: var(--win-hover);
+    }
+    .tree-row.selected {
+      background: var(--win-active);
+      font-weight: 500;
+    }
+    .tree-row.selected::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      border-radius: 99px;
+      background: var(--win-accent);
+    }
+    .tree-row.dimmed {
+      color: var(--win-text-muted);
+    }
+
+    /* WinUI 3 Bottom-Accent TextBox */
+    .win-input {
+      background: var(--win-input-bg);
+      border: 1px solid var(--win-input-border);
+      border-bottom: 1.5px solid var(--win-text-muted);
+      border-radius: 6px;
+      color: var(--win-text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .win-input:focus-within {
+      border-bottom: 2px solid var(--win-accent);
+      background: var(--win-canvas-bg);
+    }
+    .win-input input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--win-text);
+      width: 100%;
+    }
+    .win-input input::placeholder {
+      color: var(--win-text-muted);
+    }
+
+    /* Tabs */
+    .win-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 9px 0 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      color: var(--win-text-secondary);
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      max-width: 195px;
+      flex-shrink: 0;
+    }
+    .win-tab:hover {
+      background: var(--win-hover);
+      color: var(--win-text);
+    }
+    .win-tab.active {
+      background: var(--win-tab-active);
+      color: var(--win-text);
+      font-weight: 500;
+      border-color: var(--win-tab-border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    .win-tab .tab-close {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.55;
+      transition: opacity 0.1s ease, background 0.1s ease;
+    }
+    .win-tab:hover .tab-close,
+    .win-tab.active .tab-close {
+      opacity: 0.85;
+    }
+    .win-tab .tab-close:hover {
+      opacity: 1;
+      background: var(--win-hover);
+    }
+
+    /* Elevated Editor Canvas Card */
+    .win-canvas {
+      background: var(--win-canvas-bg);
+      border: 1px solid var(--win-canvas-border);
+      border-radius: 9px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Synchronized Code Editor */
+    .editor-scroll {
+      position: relative;
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: stretch;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .editor-gutter {
+      flex-shrink: 0;
+      width: 48px;
+      padding: 14px 12px 54px 8px;
+      text-align: right;
+      font-family: var(--win-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--win-gutter);
+      user-select: none;
+      background: transparent;
+      transition: width 0.15s ease, opacity 0.15s ease;
+    }
+    .editor-gutter.hidden-gutter {
+      width: 10px;
+      padding-left: 0;
+      padding-right: 0;
+      opacity: 0;
+    }
+    .editor-gutter .ln-active {
+      color: var(--win-gutter-active);
+      font-weight: 600;
+    }
+
+    .code-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 100%;
+    }
+
+    .active-line-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      background: var(--win-line-active);
+      z-index: 1;
+      transition: top 0.06s ease;
+    }
+
+    .code-highlight,
+    .code-input {
+      font-family: var(--win-mono);
+      font-size: var(--editor-font-size, 13px);
+      line-height: var(--editor-line-height, 22px);
+      tab-size: 2;
+      letter-spacing: 0;
+      padding: 14px 24px 54px 10px;
+      margin: 0;
+      white-space: pre;
+    }
+
+    .word-wrap-on .code-highlight,
+    .word-wrap-on .code-input {
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .code-highlight {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+      color: var(--win-text);
+      min-height: 100%;
+      width: max-content;
+      min-width: 100%;
+    }
+    .word-wrap-on .code-highlight {
+      width: 100%;
+    }
+
+    .code-input {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--win-accent);
+      overflow: hidden;
+    }
+    .code-input::selection {
+      background: var(--win-accent-soft);
+      color: transparent;
+    }
+
+    /* Indent guides */
+    .ig {
+      display: inline-block;
+      border-left: 1px solid var(--win-indent);
+    }
+    .no-guides .ig {
+      border-left-color: transparent;
+    }
+
+    /* Syntax Token Colors */
+    .tok-kw { color: var(--syn-kw); font-weight: 500; }
+    .tok-type { color: var(--syn-type); }
+    .tok-fn { color: var(--syn-fn); }
+    .tok-prop { color: var(--syn-prop); }
+    .tok-str { color: var(--syn-str); }
+    .tok-num { color: var(--syn-num); }
+    .tok-comment { color: var(--syn-comment); font-style: italic; }
+    .tok-punct { color: var(--syn-punct); }
+    .tok-attr { color: var(--syn-attr); }
+
+    /* Floating Status Pill (signature reference detail) */
+    .win-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: var(--win-pill-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--win-pill-border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      font-size: 11.5px;
+      color: var(--win-text-secondary);
+      user-select: none;
+    }
+    .pill-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.1s ease, color 0.1s ease;
+    }
+    .pill-item:hover {
+      background: var(--win-hover);
+      color: var(--win-text);
+    }
+
+    /* Floating Flyouts (Find / Settings / Quick Open) */
+    .win-flyout {
+      background: var(--win-flyout-bg);
+      backdrop-filter: blur(32px) saturate(160%);
+      -webkit-backdrop-filter: blur(32px) saturate(160%);
+      border: 1px solid var(--win-pill-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      color: var(--win-text);
+    }
+
+    /* Subtle Windows 11 Scrollbars */
+    .thin-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: var(--win-scrollbar);
+      border-radius: 99px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      border-width: 1px;
+    }
+
+    /* Windows 11 Taskbar */
+    .win-taskbar {
+      background: var(--win-taskbar-bg);
+      backdrop-filter: blur(32px) saturate(160%);
+      -webkit-backdrop-filter: blur(32px) saturate(160%);
+      border-top: 1px solid var(--win-taskbar-border);
+    }
+    .taskbar-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.12s ease;
+    }
+    .taskbar-icon:hover {
+      background: var(--win-hover);
+    }
+    .taskbar-icon.running {
+      background: var(--win-active);
+    }
+    .taskbar-icon.running::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      width: 14px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--win-accent);
+    }
+
+    /* Toggle switch (WinUI 3 style) */
+    .win-switch {
+      width: 36px;
+      height: 18px;
+      border-radius: 99px;
+      border: 1.5px solid var(--win-text-muted);
+      position: relative;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .win-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 99px;
+      background: var(--win-text-secondary);
+      transition: all 0.16s ease;
+    }
+    .win-switch.on {
+      background: var(--win-accent);
+      border-color: var(--win-accent);
+    }
+    .win-switch.on::after {
+      left: 19px;
+      background: #ffffff;
+    }
+    .win-stage[data-theme="dark"] .win-switch.on::after {
+      background: #0d1117;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+
+  <!-- ── Host Preview Controls Bar ── -->
+  <header class="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-6 h-6 rounded-md bg-[var(--primary)]/15 border border-[var(--primary)]/30 flex items-center justify-center text-[var(--primary)] font-semibold text-xs">F</div>
+      <div>
+        <div class="font-semibold text-[var(--foreground)] leading-tight">Fluent Text Editor — Windows 11 Mockup</div>
+        <div class="text-[var(--muted-foreground)] text-xs">Interactive prototype · Click files, type code, press <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Ctrl+F</kbd> or <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Ctrl+P</kbd></div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Theme Switch -->
+      <div class="inline-flex rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)]" role="group" aria-label="Windows theme">
+        <button data-ctrl="theme" data-val="light" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Light</button>
+        <button data-ctrl="theme" data-val="dark" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Dark</button>
+      </div>
+
+      <!-- Material Switch -->
+      <div class="inline-flex rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)]" role="group" aria-label="Window material">
+        <button data-ctrl="material" data-val="acrylic" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Acrylic</button>
+        <button data-ctrl="material" data-val="mica" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Mica</button>
+        <button data-ctrl="material" data-val="solid" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Solid</button>
+      </div>
+
+      <!-- Mode Switch -->
+      <div class="inline-flex rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)]" role="group" aria-label="Editor mode">
+        <button data-ctrl="mode" data-val="project" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Code Lite</button>
+        <button data-ctrl="mode" data-val="notepad" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Notepad Mode</button>
+      </div>
+
+      <!-- Wallpaper Switch -->
+      <div class="inline-flex rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)]" role="group" aria-label="Wallpaper">
+        <button data-ctrl="wallpaper" data-val="bokeh" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Warm Bokeh</button>
+        <button data-ctrl="wallpaper" data-val="bloom" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Win11 Bloom</button>
+        <button data-ctrl="wallpaper" data-val="mist" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Studio Mist</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Simulated Windows 11 Desktop Stage ── -->
+  <main id="winStage" class="win-stage flex-1 flex flex-col min-h-[640px]" data-theme="light" data-material="acrylic">
+    <div id="winDesktop" class="win-desktop flex-1 flex flex-col justify-between" data-wallpaper="bokeh">
+
+      <!-- Centered Floating Windows 11 Window -->
+      <div class="flex-1 flex items-center justify-center p-4 sm:p-7 min-h-0">
+        <div id="winWindow" class="win-window w-full max-w-[1160px] h-[640px] max-h-[calc(100vh-140px)] min-h-[520px]">
+
+          <!-- ═══ Integrated Windows 11 Title Bar + Tab Strip ═══ -->
+          <div class="h-[42px] flex items-center justify-between shrink-0 select-none pl-2.5 pr-0">
+
+            <!-- Left Header Cluster (aligned with sidebar) -->
+            <div id="titleLeft" class="flex items-center justify-between gap-1 shrink-0 transition-all duration-200" style="width: 226px;">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <!-- Toggle Sidebar Button -->
+                <button id="btnToggleSidebar" class="win-icon-btn" title="Toggle Sidebar (Ctrl+B)">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                    <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+                    <line x1="6" y1="2.5" x2="6" y2="13.5"/>
+                  </svg>
+                </button>
+                <!-- Fluent Editor Mini Logo + Workspace Name -->
+                <div class="flex items-center gap-1.5 min-w-0 px-1">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none" class="shrink-0">
+                    <rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="var(--win-accent)" fill-opacity="0.18" stroke="var(--win-accent)" stroke-width="1.5"/>
+                    <path d="M6.5 7H13.5M6.5 10H11.5M6.5 13H9.5" stroke="var(--win-accent)" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <span id="workspaceLabel" class="text-[12.5px] font-semibold truncate" style="color: var(--win-text);">FluentEditor</span>
+                </div>
+              </div>
+
+              <!-- Subtle Sidebar Action Icons (mirroring reference image) -->
+              <div id="sidebarTools" class="flex items-center gap-0.5 pr-1">
+                <button id="btnNewFile" class="win-icon-btn" title="New Untitled Note (Ctrl+N)">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                    <line x1="8" y1="3" x2="8" y2="13"/>
+                    <line x1="3" y1="8" x2="13" y2="8"/>
+                  </svg>
+                </button>
+                <button id="btnQuickOpen" class="win-icon-btn" title="Quick Open & Commands (Ctrl+P)">
+                  <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                    <circle cx="7" cy="7" r="4.5"/>
+                    <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Center Tab Strip (WinUI 3 Pill Tabs) -->
+            <div class="flex-1 flex items-center gap-1 px-2 overflow-x-auto thin-scroll min-w-0">
+              <div id="tabBar" class="flex items-center gap-1 min-w-0"></div>
+              <button id="btnNewTab" class="win-icon-btn shrink-0" title="New Tab (Ctrl+N)">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <line x1="8" y1="3.5" x2="8" y2="12.5"/>
+                  <line x1="3.5" y1="8" x2="12.5" y2="8"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Right Controls + Authentic Windows 11 Caption Controls -->
+            <div class="flex items-center shrink-0">
+              <div class="flex items-center gap-0.5 mr-2">
+                <button id="btnFind" class="win-icon-btn" title="Find in File (Ctrl+F)">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                    <circle cx="7" cy="7" r="4.3"/>
+                    <line x1="10.3" y1="10.3" x2="13.5" y2="13.5"/>
+                  </svg>
+                </button>
+                <button id="btnSplit" class="win-icon-btn" title="Toggle Split View">
+                  <svg width="14.5" height="14.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                    <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+                    <line x1="8" y1="2.5" x2="8" y2="13.5"/>
+                  </svg>
+                </button>
+                <button id="btnSettings" class="win-icon-btn" title="Editor Preferences">
+                  <svg width="14.5" height="14.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="8" r="2.2"/>
+                    <path d="M8 2.2v1.3M8 12.5v1.3M2.2 8h1.3M12.5 8h1.3M3.9 3.9l.95.95M11.15 11.15l.95.95M12.1 3.9l-.95.95M4.85 11.15l-.95.95"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Windows 11 Native Caption Controls (Minimize / Maximize / Close) -->
+              <div class="flex items-center h-[42px] self-start">
+                <button class="win-caption-btn" title="Minimize" onclick="pulseToast('Minimized to Windows Taskbar')">
+                  <svg width="10" height="10" viewBox="0 0 10 10"><line x1="0" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.1"/></svg>
+                </button>
+                <button id="btnMaximize" class="win-caption-btn" title="Maximize / Restore">
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="0.8" y="0.8" width="8.4" height="8.4" rx="1.2" stroke="currentColor" stroke-width="1.1"/></svg>
+                </button>
+                <button class="win-caption-btn close-btn" title="Close" onclick="pulseToast('All changes saved automatically')">
+                  <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.15" stroke-linecap="round">
+                    <line x1="1" y1="1" x2="9" y2="9"/>
+                    <line x1="9" y1="1" x2="1" y2="9"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══ Main Content Area: Sidebar + Elevated Editor Canvas ═══ -->
+          <div class="flex-1 flex min-h-0 px-2 pb-2 gap-2">
+
+            <!-- Left Sidebar: Clean Lightweight File Tree + Bottom Filter -->
+            <aside id="winSidebar" class="win-sidebar rounded-lg">
+              <div id="fileTree" class="flex-1 overflow-y-auto thin-scroll px-1.5 py-1 space-y-0.5"></div>
+
+              <!-- Bottom Filter Pill (signature detail from reference image) -->
+              <div class="p-1.5 pt-2 shrink-0">
+                <div class="win-input flex items-center gap-2 px-2.5 h-[30px]">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" style="color: var(--win-text-muted);" class="shrink-0">
+                    <line x1="2.5" y1="4" x2="13.5" y2="4"/>
+                    <line x1="4.5" y1="8" x2="11.5" y2="8"/>
+                    <line x1="6.5" y1="12" x2="9.5" y2="12"/>
+                  </svg>
+                  <input id="filterInput" type="text" placeholder="Filter" class="text-[12px]" />
+                  <button id="btnClearFilter" class="hidden text-[11px] px-1 rounded hover:bg-black/10" style="color: var(--win-text-muted);" title="Clear filter">✕</button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right Workspace: Editor Canvas (+ optional Split Pane) + Floating Status Pill -->
+            <div class="flex-1 flex flex-col min-w-0 min-h-0 gap-1.5 relative">
+
+              <div class="flex-1 flex gap-2 min-w-0 min-h-0 relative">
+                <!-- Primary Elevated Editor Canvas -->
+                <div id="primaryCanvas" class="win-canvas">
+                  <div id="editorScroll" class="editor-scroll thin-scroll">
+                    <div id="editorGutter" class="editor-gutter"></div>
+                    <div id="codeStage" class="code-stage">
+                      <div id="activeLineBand" class="active-line-band"></div>
+                      <pre id="codeHighlight" class="code-highlight" aria-hidden="true"></pre>
+                      <textarea id="codeInput" class="code-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                    </div>
+                  </div>
+
+                  <!-- Floating Fluent Find Bar (Ctrl+F) -->
+                  <div id="findFlyout" class="win-flyout hidden absolute top-3 right-3 z-20 p-2 w-[310px] space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <div class="win-input flex items-center gap-1.5 px-2 h-[28px] flex-1">
+                        <input id="findInput" type="text" placeholder="Find in file..." class="text-[12px]" />
+                        <span id="findCount" class="text-[11px] tabular-nums shrink-0" style="color: var(--win-text-muted);">0/0</span>
+                      </div>
+                      <button id="btnFindPrev" class="win-icon-btn !w-6 !h-6" title="Previous Match">
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10l4-4 4 4"/></svg>
+                      </button>
+                      <button id="btnFindNext" class="win-icon-btn !w-6 !h-6" title="Next Match">
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
+                      </button>
+                      <button id="btnCloseFind" class="win-icon-btn !w-6 !h-6" title="Close (Esc)">
+                        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Optional Split Secondary Pane -->
+                <div id="splitCanvas" class="win-canvas hidden flex-col">
+                  <div class="h-[30px] px-3 flex items-center justify-between border-b text-[11.5px] shrink-0" style="border-color: var(--win-canvas-border); color: var(--win-text-secondary);">
+                    <div class="flex items-center gap-1.5 font-medium" style="color: var(--win-text);">
+                      <span class="w-2 h-2 rounded-full" style="background: var(--win-accent);"></span>
+                      <span id="splitTitle">QuickNotes.md</span>
+                      <span class="text-[11px] font-normal" style="color: var(--win-text-muted);">Split Preview</span>
+                    </div>
+                    <button id="btnCloseSplit" class="win-icon-btn !w-5 !h-5" title="Close Split">✕</button>
+                  </div>
+                  <div id="splitScroll" class="flex-1 overflow-auto thin-scroll p-4 text-[12.5px] leading-relaxed" style="font-family: var(--win-mono);"></div>
+                </div>
+
+                <!-- Floating Fluent Settings Flyout -->
+                <div id="settingsFlyout" class="win-flyout hidden absolute top-2 right-2 z-30 p-3.5 w-[250px] text-[12.5px] space-y-3">
+                  <div class="flex items-center justify-between pb-1.5 border-b" style="border-color: var(--win-canvas-border);">
+                    <span class="font-semibold">Quick Preferences</span>
+                    <button id="btnCloseSettings" class="win-icon-btn !w-6 !h-6">✕</button>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <span style="color: var(--win-text-secondary);">Font Size</span>
+                    <div class="inline-flex items-center gap-1">
+                      <button id="btnFontDec" class="win-icon-btn !w-6 !h-6 font-semibold">−</button>
+                      <span id="fontSizeLabel" class="w-8 text-center tabular-nums font-mono text-[12px]">13px</span>
+                      <button id="btnFontInc" class="win-icon-btn !w-6 !h-6 font-semibold">+</button>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <span style="color: var(--win-text-secondary);">Line Numbers</span>
+                    <div id="swLineNumbers" class="win-switch on" role="switch" aria-checked="true"></div>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <span style="color: var(--win-text-secondary);">Indent Guides</span>
+                    <div id="swGuides" class="win-switch on" role="switch" aria-checked="true"></div>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <span style="color: var(--win-text-secondary);">Word Wrap</span>
+                    <div id="swWrap" class="win-switch" role="switch" aria-checked="false"></div>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <span style="color: var(--win-text-secondary);">Status Pill</span>
+                    <div id="swStatusPill" class="win-switch on" role="switch" aria-checked="true"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Compact Floating Status Pill (Right-aligned, zero heavy VS Code bar!) -->
+              <div id="statusRow" class="flex items-center justify-between px-0.5 shrink-0">
+                <div id="toastMsg" class="text-[11.5px] px-2 transition-opacity duration-300 opacity-0" style="color: var(--win-text-secondary);"></div>
+                <div id="statusPill" class="win-status-pill">
+                  <span id="pillGit" class="pill-item" title="Current Git Branch">
+                    <svg width="11.5" height="11.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                      <circle cx="5" cy="4" r="1.6"/>
+                      <circle cx="5" cy="12" r="1.6"/>
+                      <circle cx="11.5" cy="6.5" r="1.6"/>
+                      <path d="M5 5.6v4.8M11.5 8.1c0 2-2.5 2.3-6.5 2.3"/>
+                    </svg>
+                    <span>main</span>
+                  </span>
+                  <span id="pillPos" class="pill-item tabular-nums" title="Cursor Position">Ln 14, Col 28</span>
+                  <span id="pillIndent" class="pill-item" title="Click to cycle indentation">Spaces: 2</span>
+                  <span class="pill-item" title="File Encoding">UTF-8</span>
+                  <span id="pillEol" class="pill-item" title="Click to switch Line Ending">CRLF</span>
+                  <span id="pillLang" class="pill-item font-medium" style="color: var(--win-text);" title="Language Mode">C#</span>
+                  <span class="w-px h-3 mx-0.5" style="background: var(--win-canvas-border);"></span>
+                  <button id="pillWrapBtn" class="pill-item !px-1.5" title="Toggle Word Wrap">
+                    <svg width="12.5" height="12.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2.5 4h11M2.5 8h8.5a2 2 0 1 1 0 4H8.5M9.8 10.5L8.2 12l1.6 1.5M2.5 12h3"/>
+                    </svg>
+                  </button>
+                  <button id="pillZenBtn" class="pill-item !px-1.5" title="Toggle Notepad / Focus Mode">
+                    <svg width="12.5" height="12.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                      <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+                      <line x1="5.5" y1="2.5" x2="5.5" y2="13.5"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══ Floating Command Palette / Quick Open Modal (Ctrl+P) ═══ -->
+          <div id="quickOpenOverlay" class="hidden absolute inset-0 z-40 flex items-start justify-center pt-14 bg-black/15">
+            <div class="win-flyout w-[440px] max-w-[90%] overflow-hidden">
+              <div class="p-2.5 border-b" style="border-color: var(--win-canvas-border);">
+                <div class="win-input flex items-center gap-2 px-2.5 h-[34px]">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color: var(--win-accent);">
+                    <circle cx="7" cy="7" r="4.5"/>
+                    <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"/>
+                  </svg>
+                  <input id="quickOpenInput" type="text" placeholder="Jump to file or run action..." class="text-[13px]" />
+                  <span class="text-[11px] px-1.5 py-0.5 rounded" style="background: var(--win-hover); color: var(--win-text-muted);">Esc</span>
+                </div>
+              </div>
+              <div id="quickOpenList" class="max-h-[260px] overflow-y-auto thin-scroll p-1.5 space-y-0.5"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── Subtle Authentic Windows 11 Taskbar Anchor ── -->
+      <div class="win-taskbar h-[44px] px-4 flex items-center justify-between shrink-0 select-none">
+        <div class="w-28 text-[11px] hidden sm:flex items-center gap-1.5" style="color: var(--win-text-secondary);">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>21°C Clear</span>
+        </div>
+
+        <!-- Centered Windows 11 App Icons -->
+        <div class="flex items-center gap-1.5 mx-auto">
+          <!-- Start Button -->
+          <div class="taskbar-icon" title="Start">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <rect x="2" y="2" width="7.2" height="7.2" rx="1.2" fill="#0078D4"/>
+              <rect x="10.8" y="2" width="7.2" height="7.2" rx="1.2" fill="#1890F1"/>
+              <rect x="2" y="10.8" width="7.2" height="7.2" rx="1.2" fill="#28A4FF"/>
+              <rect x="10.8" y="10.8" width="7.2" height="7.2" rx="1.2" fill="#4DB8FF"/>
+            </svg>
+          </div>
+          <!-- File Explorer -->
+          <div class="taskbar-icon" title="File Explorer">
+            <svg width="19" height="19" viewBox="0 0 20 20" fill="none">
+              <path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.5 1.5H16A1.5 1.5 0 0 1 17.5 7v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 15V5.5z" fill="#F4B841"/>
+              <path d="M2.5 7.5h15v7.5a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 15V7.5z" fill="#FAD165"/>
+            </svg>
+          </div>
+          <!-- Active App: Fluent Text Editor -->
+          <div class="taskbar-icon running" title="Fluent Text Editor">
+            <svg width="19" height="19" viewBox="0 0 20 20" fill="none">
+              <rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="var(--win-accent)"/>
+              <path d="M6.3 7.2H13.7M6.3 10.2H11.8M6.3 13.2H9.6" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <!-- Windows Terminal -->
+          <div class="taskbar-icon" title="Terminal">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <rect x="2" y="3.5" width="16" height="13" rx="2.5" fill="#2b2f38"/>
+              <path d="M5.5 7.8L8.2 10l-2.7 2.2M9.8 12.2h4" stroke="#e5e7eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- System Tray Clock -->
+        <div class="w-28 text-right text-[11px] leading-tight hidden sm:block" style="color: var(--win-text);">
+          <div id="trayTime" class="font-medium tabular-nums">5:50 PM</div>
+          <div class="text-[10.5px]" style="color: var(--win-text-secondary);">Windows 11</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ── Sample Workspace Files (Lightweight Native Win11 Editor Project + Notepad Docs) ──
+    const INITIAL_FILES = {
+      'EditorWindow.cs': {
+        folder: 'src/Views',
+        lang: 'C#',
+        type: 'cs',
+        content: `using Microsoft.UI.Xaml;
+using Microsoft.UI.Composition.SystemBackdrops;
+
+namespace FluentEditor.Views;
+
+public sealed partial class EditorWindow : Window
+{
+  private readonly DocumentBuffer _buffer;
+  private readonly AcrylicBackdrop _backdrop;
+  private bool _sidebarVisible = true;
+  private bool _wordWrap = false;
+
+  public EditorWindow(DocumentBuffer buffer)
+  {
+    _buffer = buffer;
+    _backdrop = new AcrylicBackdrop(tintOpacity: 0.62f);
+
+    InitializeComponent();
+    ExtendsContentIntoTitleBar = true;
+    SetTitleBar(CustomTitleBar);
+    SystemBackdrop = _backdrop;
+  }
+
+  public void ApplyFluentLayout(double windowWidth)
+  {
+    var compactMode = windowWidth < 720;
+    SidebarPane.Visibility = _sidebarVisible && !compactMode
+      ? Visibility.Visible
+      : Visibility.Collapsed;
+
+    EditorCanvas.CornerRadius = new CornerRadius(9);
+    StatusPill.UpdateMetrics(
+      line: _buffer.CurrentLine,
+      column: _buffer.CurrentColumn,
+      encoding: "UTF-8",
+      eol: LineEnding.CRLF
+    );
+  }
+
+  public void ToggleNotepadMode()
+  {
+    // Collapse workspace tree for distraction-free writing
+    _sidebarVisible = !_sidebarVisible;
+    ApplyFluentLayout(Bounds.Width);
+  }
+}`
+      },
+      'QuickNotes.md': {
+        folder: 'src/Notes',
+        lang: 'Markdown',
+        type: 'md',
+        content: `# Fluent Text Editor — Design Goals
+
+A fast, native Windows 11 text editor that sits right between
+**Windows Notepad** and **VS Code**.
+
+## Why build this?
+- Opens instantaneously (< 120ms cold start, zero Electron overhead)
+- Native WinUI 3 Acrylic & Mica translucency with subtle depth
+- Clean folder tree + bottom filter — no cluttered Activity Bar
+- Floating glass status pill instead of a heavy bottom chrome bar
+- One-click **Notepad Mode** when you just want a scratchpad
+
+## Core Shortcuts
+- Ctrl+N   New scratchpad tab
+- Ctrl+P   Quick jump to file or action
+- Ctrl+F   Floating inline find flyout
+- Ctrl+B   Collapse sidebar into pure Notepad view`
+      },
+      'SyntaxHighlighter.cs': {
+        folder: 'src/Core',
+        lang: 'C#',
+        type: 'cs',
+        content: `using System.Text.RegularExpressions;
+
+namespace FluentEditor.Core;
+
+public sealed class SyntaxHighlighter
+{
+  private readonly LanguageGrammar _grammar;
+
+  public SyntaxHighlighter(LanguageGrammar grammar)
+  {
+    _grammar = grammar;
+  }
+
+  public IReadOnlyList<TokenSpan> TokenizeLine(ReadOnlySpan<char> line)
+  {
+    // Zero-allocation fast path for plain text & huge logs
+    if (_grammar == LanguageGrammar.PlainText)
+    {
+      return Array.Empty<TokenSpan>();
+    }
+
+    var spans = new List<TokenSpan>(capacity: 16);
+    _grammar.Scan(line, spans);
+    return spans;
+  }
+}`
+      },
+      'TabManager.cs': {
+        folder: 'src/Core',
+        lang: 'C#',
+        type: 'cs',
+        content: `namespace FluentEditor.Core;
+
+public sealed class TabManager
+{
+  public List<EditorTab> OpenTabs { get; } = new();
+  public EditorTab? ActiveTab { get; private set; }
+
+  public EditorTab OpenOrFocus(string path)
+  {
+    var existing = OpenTabs.FirstOrDefault(t => t.Path == path);
+    if (existing is not null)
+    {
+      ActiveTab = existing;
+      return existing;
+    }
+
+    var created = EditorTab.FromFile(path);
+    OpenTabs.Add(created);
+    ActiveTab = created;
+    return created;
+  }
+}`
+      },
+      'FileTreePanel.cs': {
+        folder: 'src/Views',
+        lang: 'C#',
+        type: 'cs',
+        content: `namespace FluentEditor.Views;
+
+public sealed class FileTreePanel
+{
+  public string FilterQuery { get; private set; } = "";
+
+  public IEnumerable<FileNode> Filter(IEnumerable<FileNode> nodes, string query)
+  {
+    FilterQuery = query.Trim();
+    if (string.IsNullOrEmpty(FilterQuery))
+      return nodes;
+
+    return nodes.Where(n =>
+      n.Name.Contains(FilterQuery, StringComparison.OrdinalIgnoreCase));
+  }
+}`
+      },
+      'settings.json': {
+        folder: 'config',
+        lang: 'JSON',
+        type: 'json',
+        content: `{
+  "theme": "system",
+  "material": "acrylic",
+  "fontFamily": "Cascadia Code",
+  "fontSize": 13,
+  "tabSize": 2,
+  "lineEnding": "CRLF",
+  "showLineNumbers": true,
+  "showIndentGuides": true,
+  "wordWrap": false,
+  "floatingStatusPill": true,
+  "restoreSession": true
+}`
+      },
+      'README.md': {
+        folder: '',
+        lang: 'Markdown',
+        type: 'md',
+        content: `# Fluent Text Editor
+
+Lightweight Windows 11 code & plain-text editor built with
+Fluent Design 2 principles: calm glass surfaces, fast startup,
+and zero IDE bloat.`
+      }
+    };
+
+    const TREE_STRUCTURE = [
+      { kind: 'folder', name: 'bin', dimmed: true, collapsed: true, children: [] },
+      { kind: 'folder', name: 'obj', dimmed: true, collapsed: true, children: [] },
+      { kind: 'folder', name: 'config', dimmed: false, collapsed: false, children: [
+        { kind: 'file', id: 'settings.json' }
+      ]},
+      { kind: 'folder', name: 'src', dimmed: false, collapsed: false, children: [
+        { kind: 'folder', name: 'Core', dimmed: false, collapsed: false, children: [
+          { kind: 'file', id: 'SyntaxHighlighter.cs' },
+          { kind: 'file', id: 'TabManager.cs' }
+        ]},
+        { kind: 'folder', name: 'Notes', dimmed: false, collapsed: false, children: [
+          { kind: 'file', id: 'QuickNotes.md' }
+        ]},
+        { kind: 'folder', name: 'Views', dimmed: false, collapsed: false, children: [
+          { kind: 'file', id: 'EditorWindow.cs' },
+          { kind: 'file', id: 'FileTreePanel.cs' }
+        ]}
+      ]},
+      { kind: 'file', id: 'README.md' }
+    ];
+
+    // ── App State ──
+    const state = {
+      files: JSON.parse(JSON.stringify(INITIAL_FILES)),
+      dirty: new Set(),
+      openTabs: ['EditorWindow.cs', 'QuickNotes.md', 'settings.json'],
+      activeFile: 'EditorWindow.cs',
+      untitledCount: 1,
+      sidebarOpen: true,
+      splitOpen: false,
+      wordWrap: false,
+      showLineNumbers: true,
+      showIndentGuides: true,
+      showStatusPill: true,
+      fontSize: 13,
+      indentLabel: 'Spaces: 2',
+      eol: 'CRLF',
+      filterQuery: '',
+      theme: 'light',
+      material: 'acrylic',
+      wallpaper: 'bokeh',
+      mode: 'project',
+      maximized: false,
+      findMatches: [],
+      findIndex: 0
+    };
+
+    // ── DOM References ──
+    const elStage = document.getElementById('winStage');
+    const elDesktop = document.getElementById('winDesktop');
+    const elWindow = document.getElementById('winWindow');
+    const elSidebar = document.getElementById('winSidebar');
+    const elTitleLeft = document.getElementById('titleLeft');
+    const elSidebarTools = document.getElementById('sidebarTools');
+    const elWorkspaceLabel = document.getElementById('workspaceLabel');
+    const elFileTree = document.getElementById('fileTree');
+    const elTabBar = document.getElementById('tabBar');
+    const elFilterInput = document.getElementById('filterInput');
+    const elBtnClearFilter = document.getElementById('btnClearFilter');
+    const elPrimaryCanvas = document.getElementById('primaryCanvas');
+    const elGutter = document.getElementById('editorGutter');
+    const elActiveLine = document.getElementById('activeLineBand');
+    const elHighlight = document.getElementById('codeHighlight');
+    const elInput = document.getElementById('codeInput');
+    const elSplitCanvas = document.getElementById('splitCanvas');
+    const elSplitScroll = document.getElementById('splitScroll');
+    const elSplitTitle = document.getElementById('splitTitle');
+    const elFindFlyout = document.getElementById('findFlyout');
+    const elFindInput = document.getElementById('findInput');
+    const elFindCount = document.getElementById('findCount');
+    const elSettingsFlyout = document.getElementById('settingsFlyout');
+    const elQuickOpenOverlay = document.getElementById('quickOpenOverlay');
+    const elQuickOpenInput = document.getElementById('quickOpenInput');
+    const elQuickOpenList = document.getElementById('quickOpenList');
+    const elStatusPill = document.getElementById('statusPill');
+    const elPillGit = document.getElementById('pillGit');
+    const elPillPos = document.getElementById('pillPos');
+    const elPillIndent = document.getElementById('pillIndent');
+    const elPillEol = document.getElementById('pillEol');
+    const elPillLang = document.getElementById('pillLang');
+    const elToast = document.getElementById('toastMsg');
+
+    // ── Utilities ──
+    let toastTimer;
+    function pulseToast(msg) {
+      elToast.textContent = msg;
+      elToast.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { elToast.style.opacity = '0'; }, 2000);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function fileIconSvg(type) {
+      if (type === 'cs') {
+        return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="shrink-0">
+          <rect x="2" y="1.5" width="12" height="13" rx="2.2" fill="#7c4dff" fill-opacity="0.16" stroke="#7c4dff" stroke-width="1.2"/>
+          <path d="M5.5 6.3a2 2 0 1 0 0 3.4M9.2 6.3v3.4M11 6.3v3.4M8.5 7.4h3.2M8.5 8.8h3.2" stroke="#7c4dff" stroke-width="1.15" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'md') {
+        return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="shrink-0">
+          <rect x="2" y="1.5" width="12" height="13" rx="2.2" fill="#0078d4" fill-opacity="0.15" stroke="#0078d4" stroke-width="1.2"/>
+          <path d="M4.8 10V6l2 2.2L8.8 6v4M11.2 6.2v3.6m0 0l-1-1m1 1l1-1" stroke="#0078d4" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      if (type === 'json') {
+        return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="shrink-0">
+          <rect x="2" y="1.5" width="12" height="13" rx="2.2" fill="#d97706" fill-opacity="0.16" stroke="#d97706" stroke-width="1.2"/>
+          <path d="M6.4 5.5c-.9 0-.9 1.3-.9 1.7s-.3.8-.7.8.7.3.7.8 0 1.7.9 1.7M9.6 5.5c.9 0 .9 1.3.9 1.7s.3.8.7.8-.7.3-.7.8 0 1.7-.9 1.7" stroke="#d97706" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="shrink-0">
+        <rect x="2.5" y="1.5" width="11" height="13" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.1"/>
+        <path d="M5.2 5.8h5.6M5.2 8.2h5.6M5.2 10.6h3.5" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function folderIconSvg(dimmed) {
+      const fillTop = dimmed ? 'currentColor' : '#E5A93B';
+      const fillBody = dimmed ? 'currentColor' : '#F4C152';
+      const opacity = dimmed ? '0.32' : '1';
+      return `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" class="shrink-0" style="opacity:${opacity}">
+        <path d="M1.8 4.2A1.3 1.3 0 0 1 3.1 2.9h3l1.3 1.3h5.5a1.3 1.3 0 0 1 1.3 1.3v6.8a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3V4.2z" fill="${fillTop}"/>
+        <path d="M1.8 5.6h12.4v6.7a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3V5.6z" fill="${fillBody}"/>
+      </svg>`;
+    }
+
+    // ── Single-Pass Safe Syntax Highlighter ──
+    function highlightLine(rawLine, type) {
+      // Extract leading spaces for crisp indent guides (2 spaces per guide)
+      const leadMatch = rawLine.match(/^( +)/);
+      let indentHtml = '';
+      let rest = rawLine;
+      if (leadMatch) {
+        const spaces = leadMatch[1];
+        rest = rawLine.slice(spaces.length);
+        let i = 0;
+        while (i + 2 <= spaces.length) {
+          indentHtml += '<span class="ig">  </span>';
+          i += 2;
+        }
+        if (i < spaces.length) indentHtml += ' '.repeat(spaces.length - i);
+      }
+
+      if (type === 'txt') {
+        return indentHtml + escapeHtml(rest);
+      }
+
+      if (type === 'md') {
+        if (/^#{1,6}\s/.test(rest)) {
+          return indentHtml + `<span class="tok-kw">${escapeHtml(rest)}</span>`;
+        }
+        if (/^-\s/.test(rest)) {
+          const safe = rest.slice(2).split(/(\*\*[^*]+\*\*)/g).map(seg => {
+            if (seg.startsWith('**') && seg.endsWith('**')) {
+              return `<span class="tok-type font-semibold">${escapeHtml(seg)}</span>`;
+            }
+            return escapeHtml(seg);
+          }).join('');
+          return indentHtml + `<span class="tok-fn">- </span>${safe}`;
+        }
+        const safe = rest.split(/(\*\*[^*]+\*\*)/g).map(seg => {
+          if (seg.startsWith('**') && seg.endsWith('**')) {
+            return `<span class="tok-type font-semibold">${escapeHtml(seg)}</span>`;
+          }
+          return escapeHtml(seg);
+        }).join('');
+        return indentHtml + safe;
+      }
+
+      if (type === 'json') {
+        const re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|\b(-?\d+(?:\.\d+)?)\b|([{}\[\],:])/g;
+        let out = '';
+        let last = 0;
+        let m;
+        while ((m = re.exec(rest)) !== null) {
+          if (m.index > last) out += escapeHtml(rest.slice(last, m.index));
+          if (m[1] && m[2]) {
+            out += `<span class="tok-prop">${escapeHtml(m[1])}</span><span class="tok-punct">${escapeHtml(m[2])}</span>`;
+          } else if (m[1]) {
+            out += `<span class="tok-str">${escapeHtml(m[1])}</span>`;
+          } else if (m[3]) {
+            out += `<span class="tok-kw">${escapeHtml(m[3])}</span>`;
+          } else if (m[4]) {
+            out += `<span class="tok-num">${escapeHtml(m[4])}</span>`;
+          } else if (m[5]) {
+            out += `<span class="tok-punct">${escapeHtml(m[5])}</span>`;
+          }
+          last = re.lastIndex;
+        }
+        if (last < rest.length) out += escapeHtml(rest.slice(last));
+        return indentHtml + out;
+      }
+
+      // C# tokenizer (single-pass regex)
+      const csRe = /(\/\/.*$)|("(?:\\.|[^"\\])*")|\b(using|namespace|public|private|sealed|partial|class|readonly|bool|void|var|new|if|return|is|not|null|true|false|double|string)\b|\b([A-Z][A-Za-z0-9_]*)\b|\b(\d+(?:\.\d+)?f?)\b|(\.[A-Za-z_][A-Za-z0-9_]*)/g;
+      let out = '';
+      let last = 0;
+      let m;
+      while ((m = csRe.exec(rest)) !== null) {
+        if (m.index > last) out += escapeHtml(rest.slice(last, m.index));
+        if (m[1]) out += `<span class="tok-comment">${escapeHtml(m[1])}</span>`;
+        else if (m[2]) out += `<span class="tok-str">${escapeHtml(m[2])}</span>`;
+        else if (m[3]) out += `<span class="tok-kw">${escapeHtml(m[3])}</span>`;
+        else if (m[4]) out += `<span class="tok-type">${escapeHtml(m[4])}</span>`;
+        else if (m[5]) out += `<span class="tok-num">${escapeHtml(m[5])}</span>`;
+        else if (m[6]) out += `<span class="tok-fn">${escapeHtml(m[6])}</span>`;
+        last = csRe.lastIndex;
+      }
+      if (last < rest.length) out += escapeHtml(rest.slice(last));
+      return indentHtml + out;
+    }
+
+    function renderCode() {
+      const file = state.files[state.activeFile];
+      if (!file) return;
+      const lines = file.content.split('\n');
+      const cursorLine = getCursorLineCol().line;
+
+      // Render highlight lines
+      const htmlLines = lines.map(line => highlightLine(line, file.type));
+      elHighlight.innerHTML = htmlLines.join('\n') + '\n';
+
+      // Render gutter line numbers
+      const lineHeight = Math.round(state.fontSize * 1.69);
+      elPrimaryCanvas.style.setProperty('--editor-font-size', state.fontSize + 'px');
+      elPrimaryCanvas.style.setProperty('--editor-line-height', lineHeight + 'px');
+
+      elGutter.innerHTML = lines.map((_, idx) => {
+        const ln = idx + 1;
+        const cls = ln === cursorLine ? 'ln-active' : '';
+        return `<div class="${cls}" style="font-size:${state.fontSize}px;line-height:${lineHeight}px;height:${lineHeight}px">${ln}</div>`;
+      }).join('');
+
+      // Position active line band
+      if (state.wordWrap) {
+        elActiveLine.style.display = 'none';
+      } else {
+        elActiveLine.style.display = 'block';
+        elActiveLine.style.height = lineHeight + 'px';
+        elActiveLine.style.top = (14 + (cursorLine - 1) * lineHeight) + 'px';
+      }
+
+      updateCursorStatus();
+    }
+
+    function getCursorLineCol() {
+      const pos = elInput.selectionStart || 0;
+      const before = elInput.value.slice(0, pos);
+      const parts = before.split('\n');
+      return { line: parts.length, col: parts[parts.length - 1].length + 1 };
+    }
+
+    function updateCursorStatus() {
+      const { line, col } = getCursorLineCol();
+      elPillPos.textContent = `Ln ${line}, Col ${col}`;
+      const file = state.files[state.activeFile];
+      elPillLang.textContent = file ? file.lang : 'Plain Text';
+
+      // Refresh active gutter line highlight & band position smoothly
+      const lineHeight = Math.round(state.fontSize * 1.69);
+      if (!state.wordWrap) {
+        elActiveLine.style.top = (14 + (line - 1) * lineHeight) + 'px';
+      }
+      const gutterDivs = elGutter.children;
+      for (let i = 0; i < gutterDivs.length; i++) {
+        gutterDivs[i].classList.toggle('ln-active', i + 1 === line);
+      }
+    }
+
+    // ── Render Tabs ──
+    function renderTabs() {
+      elTabBar.innerHTML = state.openTabs.map(id => {
+        const f = state.files[id];
+        if (!f) return '';
+        const active = id === state.activeFile ? 'active' : '';
+        const dirtyDot = state.dirty.has(id)
+          ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--win-accent);"></span>`
+          : '';
+        return `
+          <div class="win-tab ${active}" data-tab="${id}">
+            ${fileIconSvg(f.type)}
+            <span class="truncate">${escapeHtml(id)}</span>
+            ${dirtyDot}
+            <button class="tab-close" data-close-tab="${id}" title="Close tab">
+              <svg width="9" height="9" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/>
+                <line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/>
+              </svg>
+            </button>
+          </div>`;
+      }).join('');
+
+      elTabBar.querySelectorAll('[data-tab]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('[data-close-tab]')) return;
+          openFile(el.dataset.tab);
+        });
+      });
+      elTabBar.querySelectorAll('[data-close-tab]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeTab(btn.dataset.closeTab);
+        });
+      });
+    }
+
+    // ── Render Sidebar File Tree ──
+    function renderTree() {
+      const q = state.filterQuery.trim().toLowerCase();
+      elBtnClearFilter.classList.toggle('hidden', !q);
+
+      if (q) {
+        // Flat filtered list
+        const matches = Object.keys(state.files).filter(name => name.toLowerCase().includes(q));
+        if (!matches.length) {
+          elFileTree.innerHTML = `<div class="px-3 py-6 text-center text-[12px]" style="color: var(--win-text-muted);">No files matching "${escapeHtml(state.filterQuery)}"</div>`;
+          return;
+        }
+        elFileTree.innerHTML = matches.map(id => {
+          const f = state.files[id];
+          const sel = id === state.activeFile ? 'selected' : '';
+          return `
+            <div class="tree-row ${sel}" style="padding-left: 12px;" data-file="${id}">
+              ${fileIconSvg(f.type)}
+              <span class="truncate">${escapeHtml(id)}</span>
+            </div>`;
+        }).join('');
+        attachTreeEvents();
+        return;
+      }
+
+      const rows = [];
+      function walk(nodes, depth) {
+        for (const node of nodes) {
+          const pad = 8 + depth * 14;
+          if (node.kind === 'folder') {
+            const chevronRot = node.collapsed ? '-rotate-90' : '';
+            rows.push(`
+              <div class="tree-row ${node.dimmed ? 'dimmed' : ''}" style="padding-left:${pad}px;" data-folder="${node.name}">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" class="shrink-0 transition-transform ${chevronRot}" style="opacity:0.55">
+                  <path d="M2.5 3.5L5 6.2L7.5 3.5"/>
+                </svg>
+                ${folderIconSvg(node.dimmed)}
+                <span class="truncate">${escapeHtml(node.name)}</span>
+              </div>`);
+            if (!node.collapsed && node.children) {
+              walk(node.children, depth + 1);
+            }
+          } else if (state.files[node.id]) {
+            const f = state.files[node.id];
+            const sel = node.id === state.activeFile ? 'selected' : '';
+            rows.push(`
+              <div class="tree-row ${sel}" style="padding-left:${pad + 14}px;" data-file="${node.id}">
+                ${fileIconSvg(f.type)}
+                <span class="truncate">${escapeHtml(node.id)}</span>
+              </div>`);
+          }
+        }
+      }
+      walk(TREE_STRUCTURE, 0);
+
+      // Include any newly created untitled scratchpad files
+      const treeIds = new Set(Object.keys(INITIAL_FILES));
+      const extras = Object.keys(state.files).filter(id => !treeIds.has(id));
+      extras.forEach(id => {
+        const f = state.files[id];
+        const sel = id === state.activeFile ? 'selected' : '';
+        rows.push(`
+          <div class="tree-row ${sel}" style="padding-left:22px;" data-file="${id}">
+            ${fileIconSvg(f.type)}
+            <span class="truncate">${escapeHtml(id)}</span>
+          </div>`);
+      });
+
+      elFileTree.innerHTML = rows.join('');
+      attachTreeEvents();
+    }
+
+    function toggleFolderNode(nodes, name) {
+      for (const n of nodes) {
+        if (n.kind === 'folder') {
+          if (n.name === name) { n.collapsed = !n.collapsed; return true; }
+          if (n.children && toggleFolderNode(n.children, name)) return true;
+        }
+      }
+      return false;
+    }
+
+    function attachTreeEvents() {
+      elFileTree.querySelectorAll('[data-file]').forEach(row => {
+        row.addEventListener('click', () => openFile(row.dataset.file));
+      });
+      elFileTree.querySelectorAll('[data-folder]').forEach(row => {
+        row.addEventListener('click', () => {
+          toggleFolderNode(TREE_STRUCTURE, row.dataset.folder);
+          renderTree();
+        });
+      });
+    }
+
+    // ── File Operations ──
+    function openFile(id) {
+      if (!state.files[id]) return;
+      if (!state.openTabs.includes(id)) {
+        state.openTabs.push(id);
+      }
+      state.activeFile = id;
+      elInput.value = state.files[id].content;
+      renderTabs();
+      renderTree();
+      renderCode();
+      renderSplit();
+      if (!elFindFlyout.classList.contains('hidden')) runFind();
+    }
+
+    function closeTab(id) {
+      const idx = state.openTabs.indexOf(id);
+      if (idx === -1) return;
+      state.openTabs.splice(idx, 1);
+      if (state.openTabs.length === 0) {
+        createUntitledTab();
+        return;
+      }
+      if (state.activeFile === id) {
+        openFile(state.openTabs[Math.max(0, idx - 1)]);
+      } else {
+        renderTabs();
+      }
+    }
+
+    function createUntitledTab() {
+      const name = `Untitled-${state.untitledCount++}.txt`;
+      state.files[name] = {
+        folder: '',
+        lang: 'Plain Text',
+        type: 'txt',
+        content: `Quick scratchpad note — ${name}\n\nStart typing just like Windows Notepad, with instant tabs and Fluent glass.\n`
+      };
+      openFile(name);
+      elInput.focus();
+      pulseToast(`Created ${name}`);
+    }
+
+    // ── Split Pane ──
+    function renderSplit() {
+      elSplitCanvas.classList.toggle('hidden', !state.splitOpen);
+      elSplitCanvas.classList.toggle('flex', state.splitOpen);
+      document.getElementById('btnSplit').classList.toggle('active', state.splitOpen);
+      if (!state.splitOpen) return;
+
+      const secondary = state.activeFile === 'QuickNotes.md' ? 'settings.json' : 'QuickNotes.md';
+      const f = state.files[secondary];
+      if (!f) return;
+      elSplitTitle.textContent = secondary;
+      elSplitScroll.innerHTML = f.content.split('\n').map(l => `<div>${highlightLine(l, f.type) || '&nbsp;'}</div>`).join('');
+    }
+
+    // ── Sidebar & Mode Sync ──
+    function syncLayout() {
+      elSidebar.classList.toggle('collapsed', !state.sidebarOpen);
+      elSidebarTools.classList.toggle('hidden', !state.sidebarOpen);
+      elTitleLeft.style.width = state.sidebarOpen ? '226px' : 'auto';
+      elWorkspaceLabel.textContent = state.sidebarOpen ? 'FluentEditor' : 'Fluent Notepad';
+      elPillGit.classList.toggle('hidden', !state.sidebarOpen);
+      document.getElementById('btnToggleSidebar').classList.toggle('active', state.sidebarOpen);
+
+      elPrimaryCanvas.classList.toggle('word-wrap-on', state.wordWrap);
+      elPrimaryCanvas.classList.toggle('no-guides', !state.showIndentGuides);
+      elGutter.classList.toggle('hidden-gutter', !state.showLineNumbers);
+      elStatusPill.style.display = state.showStatusPill ? 'inline-flex' : 'none';
+
+      document.getElementById('swLineNumbers').classList.toggle('on', state.showLineNumbers);
+      document.getElementById('swGuides').classList.toggle('on', state.showIndentGuides);
+      document.getElementById('swWrap').classList.toggle('on', state.wordWrap);
+      document.getElementById('swStatusPill').classList.toggle('on', state.showStatusPill);
+      document.getElementById('fontSizeLabel').textContent = state.fontSize + 'px';
+
+      renderCode();
+    }
+
+    // ── Host Preview Controls Sync ──
+    function syncPreviewControls() {
+      elStage.dataset.theme = state.theme;
+      elStage.dataset.material = state.material;
+      elDesktop.dataset.wallpaper = state.wallpaper;
+
+      document.querySelectorAll('.ctrl-btn').forEach(btn => {
+        const key = btn.dataset.ctrl;
+        const active = state[key] === btn.dataset.val;
+        btn.style.background = active ? 'var(--primary)' : 'transparent';
+        btn.style.color = active ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+      });
+    }
+
+    document.querySelectorAll('.ctrl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.ctrl;
+        const val = btn.dataset.val;
+        state[key] = val;
+        if (key === 'mode') {
+          state.sidebarOpen = (val === 'project');
+          if (val === 'notepad') {
+            if (!state.openTabs.includes('QuickNotes.md')) state.openTabs.push('QuickNotes.md');
+            openFile('QuickNotes.md');
+          } else {
+            openFile('EditorWindow.cs');
+          }
+          syncLayout();
+        }
+        syncPreviewControls();
+      });
+    });
+
+    // ── Find Bar (Ctrl+F) ──
+    function openFind() {
+      elFindFlyout.classList.remove('hidden');
+      elFindInput.focus();
+      elFindInput.select();
+      runFind();
+    }
+
+    function runFind() {
+      const term = elFindInput.value;
+      const text = elInput.value;
+      state.findMatches = [];
+      if (term) {
+        const lowerText = text.toLowerCase();
+        const lowerTerm = term.toLowerCase();
+        let idx = lowerText.indexOf(lowerTerm);
+        while (idx !== -1) {
+          state.findMatches.push({ start: idx, end: idx + term.length });
+          idx = lowerText.indexOf(lowerTerm, idx + Math.max(1, term.length));
+        }
+      }
+      state.findIndex = 0;
+      updateFindUI();
+    }
+
+    function updateFindUI() {
+      const total = state.findMatches.length;
+      if (!total) {
+        elFindCount.textContent = elFindInput.value ? '0/0' : '0/0';
+        return;
+      }
+      elFindCount.textContent = `${state.findIndex + 1}/${total}`;
+      const match = state.findMatches[state.findIndex];
+      elInput.setSelectionRange(match.start, match.end);
+      updateCursorStatus();
+    }
+
+    function stepFind(dir) {
+      if (!state.findMatches.length) return;
+      state.findIndex = (state.findIndex + dir + state.findMatches.length) % state.findMatches.length;
+      updateFindUI();
+      elInput.focus();
+    }
+
+    // ── Quick Open Palette (Ctrl+P) ──
+    function openQuickOpen() {
+      elQuickOpenOverlay.classList.remove('hidden');
+      elQuickOpenInput.value = '';
+      renderQuickOpen('');
+      elQuickOpenInput.focus();
+    }
+
+    function renderQuickOpen(q) {
+      const query = q.trim().toLowerCase();
+      const fileItems = Object.keys(state.files).map(id => ({
+        kind: 'file',
+        id,
+        label: id,
+        hint: state.files[id].folder || 'workspace',
+        icon: fileIconSvg(state.files[id].type)
+      }));
+      const actions = [
+        { kind: 'action', id: 'toggle-theme', label: `Switch to ${state.theme === 'light' ? 'Dark' : 'Light'} Mode`, hint: 'Appearance' },
+        { kind: 'action', id: 'toggle-mode', label: state.sidebarOpen ? 'Switch to Notepad Mode (Hide Sidebar)' : 'Switch to Code Lite Mode (Show Sidebar)', hint: 'Layout' },
+        { kind: 'action', id: 'new-note', label: 'New Untitled Scratchpad Tab', hint: 'Ctrl+N' },
+        { kind: 'action', id: 'toggle-split', label: 'Toggle Split Editor View', hint: 'View' }
+      ];
+
+      const list = [...fileItems, ...actions].filter(item =>
+        !query || item.label.toLowerCase().includes(query) || item.hint.toLowerCase().includes(query)
+      );
+
+      elQuickOpenList.innerHTML = list.map((item, idx) => `
+        <div class="tree-row ${idx === 0 ? 'selected' : ''} justify-between !h-[34px] px-3" data-qo-kind="${item.kind}" data-qo-id="${item.id}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${item.icon || `<span class="w-3.5 h-3.5 rounded flex items-center justify-center text-[10px]" style="background:var(--win-accent-soft);color:var(--win-accent);">›</span>`}
+            <span class="truncate">${escapeHtml(item.label)}</span>
+          </div>
+          <span class="text-[11px] shrink-0" style="color: var(--win-text-muted);">${escapeHtml(item.hint)}</span>
+        </div>`).join('');
+
+      elQuickOpenList.querySelectorAll('[data-qo-id]').forEach(row => {
+        row.addEventListener('click', () => executeQuickOpen(row.dataset.qoKind, row.dataset.qoId));
+      });
+    }
+
+    function executeQuickOpen(kind, id) {
+      elQuickOpenOverlay.classList.add('hidden');
+      if (kind === 'file') {
+        openFile(id);
+        elInput.focus();
+      } else if (id === 'toggle-theme') {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        syncPreviewControls();
+      } else if (id === 'toggle-mode') {
+        state.sidebarOpen = !state.sidebarOpen;
+        state.mode = state.sidebarOpen ? 'project' : 'notepad';
+        syncLayout();
+        syncPreviewControls();
+      } else if (id === 'new-note') {
+        createUntitledTab();
+      } else if (id === 'toggle-split') {
+        state.splitOpen = !state.splitOpen;
+        renderSplit();
+      }
+    }
+
+    // ── Event Listeners ──
+    elInput.addEventListener('input', () => {
+      state.files[state.activeFile].content = elInput.value;
+      state.dirty.add(state.activeFile);
+      renderCode();
+      renderTabs();
+    });
+
+    elInput.addEventListener('keyup', updateCursorStatus);
+    elInput.addEventListener('click', updateCursorStatus);
+
+    elInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const spaces = state.indentLabel === 'Spaces: 4' ? '    ' : '  ';
+        const s = elInput.selectionStart;
+        const end = elInput.selectionEnd;
+        elInput.value = elInput.value.slice(0, s) + spaces + elInput.value.slice(end);
+        elInput.selectionStart = elInput.selectionEnd = s + spaces.length;
+        state.files[state.activeFile].content = elInput.value;
+        state.dirty.add(state.activeFile);
+        renderCode();
+        renderTabs();
+      }
+    });
+
+    elFilterInput.addEventListener('input', () => {
+      state.filterQuery = elFilterInput.value;
+      renderTree();
+    });
+    elBtnClearFilter.addEventListener('click', () => {
+      state.filterQuery = '';
+      elFilterInput.value = '';
+      renderTree();
+      elFilterInput.focus();
+    });
+
+    document.getElementById('btnToggleSidebar').addEventListener('click', () => {
+      state.sidebarOpen = !state.sidebarOpen;
+      state.mode = state.sidebarOpen ? 'project' : 'notepad';
+      syncLayout();
+      syncPreviewControls();
+    });
+    document.getElementById('pillZenBtn').addEventListener('click', () => {
+      state.sidebarOpen = !state.sidebarOpen;
+      state.mode = state.sidebarOpen ? 'project' : 'notepad';
+      syncLayout();
+      syncPreviewControls();
+      pulseToast(state.sidebarOpen ? 'Code Lite Mode' : 'Notepad Focus Mode');
+    });
+
+    document.getElementById('btnNewFile').addEventListener('click', createUntitledTab);
+    document.getElementById('btnNewTab').addEventListener('click', createUntitledTab);
+    document.getElementById('btnQuickOpen').addEventListener('click', openQuickOpen);
+    document.getElementById('btnFind').addEventListener('click', openFind);
+    document.getElementById('btnCloseFind').addEventListener('click', () => elFindFlyout.classList.add('hidden'));
+    elFindInput.addEventListener('input', runFind);
+    elFindInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); }
+    });
+    document.getElementById('btnFindNext').addEventListener('click', () => stepFind(1));
+    document.getElementById('btnFindPrev').addEventListener('click', () => stepFind(-1));
+
+    document.getElementById('btnSplit').addEventListener('click', () => {
+      state.splitOpen = !state.splitOpen;
+      renderSplit();
+    });
+    document.getElementById('btnCloseSplit').addEventListener('click', () => {
+      state.splitOpen = false;
+      renderSplit();
+    });
+
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      elSettingsFlyout.classList.toggle('hidden');
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      elSettingsFlyout.classList.add('hidden');
+    });
+    document.getElementById('btnFontDec').addEventListener('click', () => {
+      state.fontSize = Math.max(11, state.fontSize - 1);
+      syncLayout();
+    });
+    document.getElementById('btnFontInc').addEventListener('click', () => {
+      state.fontSize = Math.min(18, state.fontSize + 1);
+      syncLayout();
+    });
+    document.getElementById('swLineNumbers').addEventListener('click', () => { state.showLineNumbers = !state.showLineNumbers; syncLayout(); });
+    document.getElementById('swGuides').addEventListener('click', () => { state.showIndentGuides = !state.showIndentGuides; syncLayout(); });
+    document.getElementById('swWrap').addEventListener('click', () => { state.wordWrap = !state.wordWrap; syncLayout(); });
+    document.getElementById('pillWrapBtn').addEventListener('click', () => {
+      state.wordWrap = !state.wordWrap;
+      syncLayout();
+      pulseToast(state.wordWrap ? 'Word Wrap: On' : 'Word Wrap: Off');
+    });
+    document.getElementById('swStatusPill').addEventListener('click', () => { state.showStatusPill = !state.showStatusPill; syncLayout(); });
+
+    elPillIndent.addEventListener('click', () => {
+      state.indentLabel = state.indentLabel === 'Spaces: 2' ? 'Spaces: 4' : 'Spaces: 2';
+      elPillIndent.textContent = state.indentLabel;
+    });
+    elPillEol.addEventListener('click', () => {
+      state.eol = state.eol === 'CRLF' ? 'LF' : 'CRLF';
+      elPillEol.textContent = state.eol;
+      pulseToast(`Line ending switched to ${state.eol}`);
+    });
+
+    document.getElementById('btnMaximize').addEventListener('click', () => {
+      state.maximized = !state.maximized;
+      elWindow.classList.toggle('max-w-[1160px]', !state.maximized);
+      elWindow.classList.toggle('max-w-full', state.maximized);
+      elWindow.style.borderRadius = state.maximized ? '6px' : '12px';
+    });
+
+    elQuickOpenOverlay.addEventListener('click', (e) => {
+      if (e.target === elQuickOpenOverlay) elQuickOpenOverlay.classList.add('hidden');
+    });
+    elQuickOpenInput.addEventListener('input', () => renderQuickOpen(elQuickOpenInput.value));
+    elQuickOpenInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const first = elQuickOpenList.querySelector('[data-qo-id]');
+        if (first) executeQuickOpen(first.dataset.qoKind, first.dataset.qoId);
+      }
+    });
+
+    // Global Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        openFind();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        openQuickOpen();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        createUntitledTab();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        state.sidebarOpen = !state.sidebarOpen;
+        state.mode = state.sidebarOpen ? 'project' : 'notepad';
+        syncLayout();
+        syncPreviewControls();
+      } else if (e.key === 'Escape') {
+        elFindFlyout.classList.add('hidden');
+        elSettingsFlyout.classList.add('hidden');
+        elQuickOpenOverlay.classList.add('hidden');
+      }
+    });
+
+    // Live System Tray Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('trayTime').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // ── Initialize ──
+    syncPreviewControls();
+    openFile('EditorWindow.cs');
+    syncLayout();
+    // Place cursor cleanly on line 14 like the reference screenshot
+    const idx14 = state.files['EditorWindow.cs'].content.indexOf('ExtendsContentIntoTitleBar');
+    if (idx14 > 0) {
+      elInput.setSelectionRange(idx14, idx14);
+      updateCursorStatus();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluent Text Editor — Split Divider & PowerShell 7 Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #14161b;
+      --card: #1b1e25;
+      --border: rgba(255, 255, 255, 0.1);
+      --foreground: #f3f4f6;
+      --muted-foreground: #9ca3af;
+      --primary: #0078d4;
+      --primary-foreground: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* ── Scoped Windows 11 Mica Preview Tokens (never :root) ── */
+    .win-stage {
+      --win-font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+      --win-mono: 'Cascadia Code', 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+      --win-accent: #0067c0;
+      --win-accent-soft: rgba(0, 103, 192, 0.14);
+      --win-text: #1b1c20;
+      --win-text-sec: #565862;
+      --win-text-muted: #848791;
+      --win-frame-bg: rgba(243, 244, 248, 0.80);
+      --win-sidebar-bg: rgba(243, 244, 248, 0.48);
+      --win-canvas-bg: rgba(255, 255, 255, 0.84);
+      --win-canvas-border: rgba(0, 0, 0, 0.085);
+      --win-window-border: rgba(255, 255, 255, 0.72);
+      --win-window-outer: rgba(0, 0, 0, 0.14);
+      --win-hover: rgba(0, 0, 0, 0.05);
+      --win-active: rgba(0, 0, 0, 0.08);
+      --win-tab-active: rgba(255, 255, 255, 0.90);
+      --win-input-bg: rgba(255, 255, 255, 0.75);
+      --win-input-border: rgba(0, 0, 0, 0.12);
+      --win-pill-bg: rgba(252, 252, 254, 0.86);
+      --win-pill-border: rgba(0, 0, 0, 0.09);
+      --win-gutter: #9699a3;
+      --win-line-active: rgba(0, 103, 192, 0.055);
+      --win-indent: rgba(0, 0, 0, 0.075);
+      --win-scrollbar: rgba(0, 0, 0, 0.18);
+
+      /* PowerShell 7 Drawer — Light Mica Glass */
+      --term-bg: rgba(247, 248, 252, 0.88);
+      --term-header: rgba(240, 242, 248, 0.65);
+      --term-prompt-ps: #0067c0;
+      --term-prompt-path: #2f7d4b;
+      --term-cmd: #1a1b1e;
+      --term-out: #4a4d57;
+      --term-accent-ok: #1f7a3f;
+      --term-accent-warn: #9a5b13;
+      --term-accent-info: #0067c0;
+      --term-accent-err: #c42b1c;
+
+      /* Syntax */
+      --syn-kw: #9b3d82;
+      --syn-type: #9a5b13;
+      --syn-fn: #2563a8;
+      --syn-str: #2c7a49;
+      --syn-num: #1b65a6;
+      --syn-comment: #8a8f98;
+    }
+
+    .win-stage[data-theme="dark"] {
+      --win-accent: #60cdff;
+      --win-accent-soft: rgba(96, 205, 255, 0.17);
+      --win-text: #f3f4f7;
+      --win-text-sec: #b4b7c0;
+      --win-text-muted: #7a7e8a;
+      --win-frame-bg: rgba(28, 30, 36, 0.84);
+      --win-sidebar-bg: rgba(24, 26, 32, 0.56);
+      --win-canvas-bg: rgba(28, 30, 36, 0.86);
+      --win-canvas-border: rgba(255, 255, 255, 0.09);
+      --win-window-border: rgba(255, 255, 255, 0.14);
+      --win-window-outer: rgba(0, 0, 0, 0.58);
+      --win-hover: rgba(255, 255, 255, 0.065);
+      --win-active: rgba(255, 255, 255, 0.105);
+      --win-tab-active: rgba(46, 49, 58, 0.88);
+      --win-input-bg: rgba(38, 41, 49, 0.76);
+      --win-input-border: rgba(255, 255, 255, 0.11);
+      --win-pill-bg: rgba(34, 37, 45, 0.88);
+      --win-pill-border: rgba(255, 255, 255, 0.11);
+      --win-gutter: #666a76;
+      --win-line-active: rgba(96, 205, 255, 0.075);
+      --win-indent: rgba(255, 255, 255, 0.08);
+      --win-scrollbar: rgba(255, 255, 255, 0.18);
+
+      /* PowerShell 7 Drawer — Dark Mica Terminal */
+      --term-bg: rgba(18, 20, 26, 0.90);
+      --term-header: rgba(28, 31, 39, 0.72);
+      --term-prompt-ps: #60cdff;
+      --term-prompt-path: #8bd49c;
+      --term-cmd: #f3f4f7;
+      --term-out: #b4b8c4;
+      --term-accent-ok: #7ee787;
+      --term-accent-warn: #e9c27d;
+      --term-accent-info: #79c0ff;
+      --term-accent-err: #ff7b72;
+
+      /* Syntax */
+      --syn-kw: #d896d6;
+      --syn-type: #e9c27d;
+      --syn-fn: #7cc4fa;
+      --syn-str: #8bd49c;
+      --syn-num: #78b9f5;
+      --syn-comment: #767d8a;
+    }
+
+    /* Windows 11 Mica Desktop Backdrop */
+    .win-desktop {
+      position: relative;
+      overflow: hidden;
+      font-family: var(--win-font);
+      color: var(--win-text);
+      background:
+        radial-gradient(ellipse 58% 66% at 54% 46%, rgba(255, 255, 255, 0.90) 0%, rgba(168, 212, 255, 0.68) 40%, transparent 72%),
+        radial-gradient(ellipse 65% 55% at 24% 64%, rgba(62, 136, 240, 0.76) 0%, transparent 62%),
+        radial-gradient(ellipse 60% 60% at 78% 34%, rgba(112, 180, 255, 0.80) 0%, transparent 62%),
+        linear-gradient(145deg, #dceeff 0%, #badbfa 52%, #92c2f7 100%);
+    }
+    .win-stage[data-theme="dark"] .win-desktop {
+      background:
+        radial-gradient(ellipse 52% 60% at 55% 44%, rgba(44, 134, 248, 0.52) 0%, rgba(22, 68, 174, 0.34) 44%, transparent 74%),
+        radial-gradient(ellipse 60% 52% at 26% 64%, rgba(16, 54, 148, 0.72) 0%, transparent 64%),
+        radial-gradient(ellipse 54% 52% at 76% 32%, rgba(76, 154, 248, 0.38) 0%, transparent 60%),
+        linear-gradient(145deg, #070c19 0%, #0d1930 50%, #081122 100%);
+    }
+
+    /* App Window */
+    .win-window {
+      border-radius: 12px;
+      background: var(--win-frame-bg);
+      backdrop-filter: blur(56px) saturate(145%);
+      -webkit-backdrop-filter: blur(56px) saturate(145%);
+      border: 1px solid var(--win-window-outer);
+      box-shadow:
+        inset 0 1px 0 var(--win-window-border),
+        0 28px 70px -12px rgba(0, 0, 0, 0.32),
+        0 8px 22px -4px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Buttons & Chrome */
+    .win-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--win-text-sec);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .win-icon-btn:hover { background: var(--win-hover); color: var(--win-text); }
+    .win-icon-btn.active { background: var(--win-active); color: var(--win-accent); }
+
+    .win-caption-btn {
+      width: 44px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--win-text);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .win-caption-btn:hover { background: var(--win-hover); }
+    .win-caption-btn.close-btn:hover { background: #c42b1c; color: #fff; }
+
+    /* Tabs */
+    .win-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      color: var(--win-text-sec);
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .win-tab:hover { background: var(--win-hover); color: var(--win-text); }
+    .win-tab.active {
+      background: var(--win-tab-active);
+      color: var(--win-text);
+      font-weight: 500;
+      border-color: var(--win-canvas-border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Sidebar */
+    .win-sidebar {
+      width: 205px;
+      background: var(--win-sidebar-bg);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s ease;
+    }
+    .win-sidebar.collapsed { width: 0; opacity: 0; pointer-events: none; }
+
+    .tree-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding-right: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tree-row:hover { background: var(--win-hover); }
+    .tree-row.selected { background: var(--win-active); font-weight: 500; }
+    .tree-row.selected::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 6px; bottom: 6px;
+      width: 3px; border-radius: 99px;
+      background: var(--win-accent);
+    }
+
+    /* Elevated Glass Editor Panes */
+    .editor-pane {
+      background: var(--win-canvas-bg);
+      border: 1px solid var(--win-canvas-border);
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      min-width: 140px;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .pane-header {
+      height: 30px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--win-canvas-border);
+      font-size: 11.5px;
+      color: var(--win-text-sec);
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .code-body {
+      flex: 1;
+      overflow: auto;
+      padding: 10px 14px;
+      font-family: var(--win-mono);
+      font-size: 12.5px;
+      line-height: 1.62;
+      white-space: pre;
+    }
+    .code-line {
+      display: flex;
+      gap: 12px;
+    }
+    .code-line.hl {
+      background: var(--win-line-active);
+      margin: 0 -14px;
+      padding: 0 14px;
+    }
+    .ln {
+      width: 24px;
+      text-align: right;
+      color: var(--win-gutter);
+      user-select: none;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ═══ FEATURE 1: Draggable Split Center Divider ═══ */
+    .split-divider {
+      width: 12px;
+      margin: 0 -2px;
+      flex-shrink: 0;
+      cursor: col-resize;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      z-index: 10;
+    }
+    .split-divider-track {
+      width: 3px;
+      height: 100%;
+      border-radius: 99px;
+      background: transparent;
+      transition: background 0.15s ease, width 0.15s ease;
+    }
+    .split-divider-grip {
+      position: absolute;
+      width: 4px;
+      height: 38px;
+      border-radius: 99px;
+      background: var(--win-text-muted);
+      opacity: 0.45;
+      transition: all 0.15s ease;
+    }
+    .split-divider:hover .split-divider-track,
+    .split-divider.dragging .split-divider-track {
+      background: var(--win-accent-soft);
+      width: 4px;
+    }
+    .split-divider:hover .split-divider-grip,
+    .split-divider.dragging .split-divider-grip {
+      opacity: 1;
+      height: 54px;
+      background: var(--win-accent);
+      box-shadow: 0 0 10px var(--win-accent-soft);
+    }
+
+    /* Floating live split ratio badge while dragging */
+    .ratio-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--win-pill-bg);
+      border: 1px solid var(--win-accent);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--win-text);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+    .ratio-badge.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ═══ FEATURE 2: Draggable PowerShell 7 Drawer (Ctrl+`) ═══ */
+    .term-resizer {
+      height: 10px;
+      margin: -2px 0;
+      cursor: row-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+      z-index: 10;
+    }
+    .term-resizer-pill {
+      width: 44px;
+      height: 3.5px;
+      border-radius: 99px;
+      background: var(--win-text-muted);
+      opacity: 0.4;
+      transition: all 0.15s ease;
+    }
+    .term-resizer:hover .term-resizer-pill,
+    .term-resizer.dragging .term-resizer-pill {
+      width: 68px;
+      opacity: 1;
+      background: var(--win-accent);
+    }
+
+    .pwsh-drawer {
+      background: var(--term-bg);
+      backdrop-filter: blur(32px) saturate(140%);
+      -webkit-backdrop-filter: blur(32px) saturate(140%);
+      border: 1px solid var(--win-canvas-border);
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+      transition: opacity 0.18s ease;
+    }
+    .pwsh-header {
+      height: 32px;
+      padding: 0 8px 0 10px;
+      background: var(--term-header);
+      border-bottom: 1px solid var(--win-canvas-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .pwsh-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--win-text);
+    }
+    .pwsh-cwd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 21px;
+      padding: 0 8px;
+      border-radius: 5px;
+      background: var(--win-hover);
+      border: 1px solid var(--win-canvas-border);
+      font-family: var(--win-mono);
+      font-size: 11px;
+      color: var(--win-text-sec);
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pwsh-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 13px;
+      font-family: var(--win-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--term-out);
+      cursor: text;
+    }
+    .pwsh-input-line {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-top: 2px;
+    }
+    .pwsh-prompt {
+      white-space: pre;
+      flex-shrink: 0;
+    }
+    .pwsh-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--term-cmd);
+      font-family: var(--win-mono);
+      font-size: 12.5px;
+      caret-color: var(--win-accent);
+    }
+
+    /* Status Pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: var(--win-pill-bg);
+      border: 1px solid var(--win-pill-border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      font-size: 11.5px;
+      color: var(--win-text-sec);
+      user-select: none;
+    }
+    .pill-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.1s ease, color 0.1s ease;
+    }
+    .pill-item:hover { background: var(--win-hover); color: var(--win-text); }
+    .pill-item.active { color: var(--win-accent); font-weight: 500; }
+
+    /* Syntax */
+    .kw { color: var(--syn-kw); font-weight: 500; }
+    .ty { color: var(--syn-type); }
+    .fn { color: var(--syn-fn); }
+    .st { color: var(--syn-str); }
+    .nu { color: var(--syn-num); }
+    .cm { color: var(--syn-comment); font-style: italic; }
+
+    .thin-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: var(--win-scrollbar);
+      border-radius: 99px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+
+  <!-- ── Host Preview Controls Bar ── -->
+  <header class="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-6 h-6 rounded-md bg-[var(--primary)]/15 border border-[var(--primary)]/30 flex items-center justify-center text-[var(--primary)] font-semibold text-xs">F</div>
+      <div>
+        <div class="font-semibold text-[var(--foreground)] leading-tight">Preview: Resizable Split Divider + PowerShell 7 Drawer</div>
+        <div class="text-[var(--muted-foreground)] text-xs">
+          Drag the center bar (double-click to reset 50/50) · Press <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Ctrl+`</kbd> for PowerShell 7 · Click folders on the left to watch CWD auto-sync!
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)]">
+        <button data-theme-btn="light" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Light Mica</button>
+        <button data-theme-btn="dark" class="ctrl-btn px-2.5 py-1 rounded-md font-medium transition">Dark Mica</button>
+      </div>
+      <button id="hdrToggleSplit" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition font-medium">
+        Split: On
+      </button>
+      <button id="hdrToggleTerm" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition font-medium">
+        PowerShell 7 (Ctrl+`): On
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Windows 11 Mica Desktop Stage ── -->
+  <main id="winStage" class="win-stage flex-1 flex flex-col min-h-[660px]" data-theme="dark">
+    <div class="win-desktop flex-1 flex items-center justify-center p-4 sm:p-6">
+
+      <div class="win-window w-full max-w-[1180px] h-[650px] max-h-[calc(100vh-110px)] min-h-[540px]">
+
+        <!-- ═══ Integrated Windows 11 Titlebar ═══ -->
+        <div class="h-[42px] flex items-center justify-between pl-2.5 pr-0 shrink-0 select-none">
+          <div class="flex items-center gap-1.5 w-[205px] shrink-0">
+            <button id="btnToggleSidebar" class="win-icon-btn active" title="Toggle Sidebar (Ctrl+B)">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+                <line x1="6" y1="2.5" x2="6" y2="13.5"/>
+              </svg>
+            </button>
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" class="shrink-0">
+              <rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="var(--win-accent)" fill-opacity="0.18" stroke="var(--win-accent)" stroke-width="1.5"/>
+              <path d="M6.5 7H13.5M6.5 10H11.5M6.5 13H9.5" stroke="var(--win-accent)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span class="text-[12.5px] font-semibold truncate">Fluent-Text editor</span>
+          </div>
+
+          <!-- Pill Tabs -->
+          <div class="flex-1 flex items-center gap-1 px-2 min-w-0">
+            <div class="win-tab active">
+              <span class="w-2 h-2 rounded-full bg-[#3178c6]"></span>
+              <span>main.ts</span>
+            </div>
+            <div class="win-tab">
+              <span class="w-2 h-2 rounded-full bg-[#ce4a2b]"></span>
+              <span>lib.rs</span>
+            </div>
+            <div class="win-tab">
+              <span class="w-2 h-2 rounded-full bg-[#2965f1]"></span>
+              <span>tokens.css</span>
+            </div>
+          </div>
+
+          <!-- Right Tools + Caption Controls -->
+          <div class="flex items-center shrink-0">
+            <div class="flex items-center gap-0.5 mr-2">
+              <button id="btnToggleTerm" class="win-icon-btn active" title="Toggle PowerShell 7 (Ctrl+`)">
+                <svg width="14.5" height="14.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1.8" y="2.5" width="12.4" height="11" rx="2"/>
+                  <path d="M4.6 6.2L6.8 8L4.6 9.8M8 10h3.4"/>
+                </svg>
+              </button>
+              <button id="btnToggleSplit" class="win-icon-btn active" title="Toggle Split View (Ctrl+\)">
+                <svg width="14.5" height="14.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                  <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+                  <line x1="8" y1="2.5" x2="8" y2="13.5"/>
+                </svg>
+              </button>
+            </div>
+            <div class="flex items-center h-[36px] self-start">
+              <span class="win-caption-btn"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="0" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1.05"/></svg></span>
+              <span class="win-caption-btn"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="0.8" y="0.8" width="8.4" height="8.4" rx="1.2" stroke="currentColor" stroke-width="1.05"/></svg></span>
+              <span class="win-caption-btn close-btn"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ Main Body: Sidebar + Split Editor + PowerShell 7 Drawer ═══ -->
+        <div class="flex-1 flex min-h-0 px-2 pb-2 gap-2">
+
+          <!-- Left Sidebar (Click folders/files to test PowerShell auto-folder sync!) -->
+          <aside id="sidebar" class="win-sidebar p-1.5">
+            <div class="text-[10.5px] uppercase tracking-wider px-2 pt-1 pb-1.5 font-semibold" style="color: var(--win-text-muted);">Click folder to sync pwsh</div>
+            <div id="treeList" class="flex-1 overflow-y-auto thin-scroll space-y-0.5"></div>
+          </aside>
+
+          <!-- Right Column: Split Panes + PowerShell 7 Drawer + Status Pill -->
+          <div class="flex-1 flex flex-col min-w-0 min-h-0 gap-1.5">
+
+            <!-- Top Section: Resizable Split Screen Panes -->
+            <div id="splitRow" class="flex-1 flex min-w-0 min-h-[140px] relative">
+
+              <!-- Left Editor Pane -->
+              <div id="leftPane" class="editor-pane" style="flex: 0 0 54%;">
+                <div class="pane-header">
+                  <div class="flex items-center gap-2 font-medium" style="color: var(--win-text);">
+                    <span class="w-2 h-2 rounded-full bg-[#3178c6]"></span>
+                    <span>src/main.ts</span>
+                  </div>
+                  <span id="leftPctLabel" class="text-[11px] tabular-nums" style="color: var(--win-text-muted);">54%</span>
+                </div>
+                <div class="code-body thin-scroll">
+                  <div class="code-line"><span class="ln">1</span><span><span class="kw">import</span> { FluentCodeEditor } <span class="kw">from</span> <span class="st">'./editor/codemirror'</span>;</span></div>
+                  <div class="code-line"><span class="ln">2</span><span><span class="kw">import</span> { spawnPowerShell } <span class="kw">from</span> <span class="st">'./services/native'</span>;</span></div>
+                  <div class="code-line"><span class="ln">3</span><span></span></div>
+                  <div class="code-line"><span class="ln">4</span><span><span class="kw">export function</span> <span class="fn">initSplitDivider</span>(row: <span class="ty">HTMLElement</span>) {</span></div>
+                  <div class="code-line"><span class="ln">5</span><span>  <span class="kw">let</span> ratio = <span class="nu">0.54</span>; <span class="cm">// persisted in settings</span></span></div>
+                  <div class="code-line hl"><span class="ln">6</span><span>  divider.<span class="fn">addEventListener</span>(<span class="st">'pointerdown'</span>, (e) =&gt; {</span></div>
+                  <div class="code-line"><span class="ln">7</span><span>    divider.<span class="fn">setPointerCapture</span>(e.pointerId);</span></div>
+                  <div class="code-line"><span class="ln">8</span><span>    <span class="fn">setSplitRatio</span>(<span class="fn">clamp</span>(nextRatio, <span class="nu">0.2</span>, <span class="nu">0.8</span>));</span></div>
+                  <div class="code-line"><span class="ln">9</span><span>  });</span></div>
+                  <div class="code-line"><span class="ln">10</span><span></span></div>
+                  <div class="code-line"><span class="ln">11</span><span>  <span class="cm">// Double-click center bar snaps cleanly to 50/50</span></span></div>
+                  <div class="code-line"><span class="ln">12</span><span>  divider.<span class="fn">addEventListener</span>(<span class="st">'dblclick'</span>, () =&gt; <span class="fn">setSplitRatio</span>(<span class="nu">0.5</span>));</span></div>
+                  <div class="code-line"><span class="ln">13</span><span>}</span></div>
+                </div>
+              </div>
+
+              <!-- ═══ DRAGGABLE CENTER DIVIDER ═══ -->
+              <div id="splitDivider" class="split-divider" title="Drag to resize split panes · Double-click to reset 50/50">
+                <div class="split-divider-track"></div>
+                <div class="split-divider-grip"></div>
+              </div>
+
+              <!-- Live Ratio Floating Indicator -->
+              <div id="ratioBadge" class="ratio-badge">54% &nbsp;|&nbsp; 46%</div>
+
+              <!-- Right Editor Pane -->
+              <div id="rightPane" class="editor-pane flex-1">
+                <div class="pane-header">
+                  <div class="flex items-center gap-2 font-medium" style="color: var(--win-text);">
+                    <span class="w-2 h-2 rounded-full bg-[#ce4a2b]"></span>
+                    <span>src-tauri/src/lib.rs</span>
+                  </div>
+                  <span id="rightPctLabel" class="text-[11px] tabular-nums" style="color: var(--win-text-muted);">46%</span>
+                </div>
+                <div class="code-body thin-scroll">
+                  <div class="code-line"><span class="ln">1</span><span><span class="cm">// Native Windows ConPTY PowerShell 7 (pwsh.exe)</span></span></div>
+                  <div class="code-line"><span class="ln">2</span><span>#[tauri::command]</span></div>
+                  <div class="code-line"><span class="ln">3</span><span><span class="kw">fn</span> <span class="fn">spawn_pwsh</span>(cwd: <span class="ty">String</span>, cols: <span class="ty">u16</span>, rows: <span class="ty">u16</span>) {</span></div>
+                  <div class="code-line hl"><span class="ln">4</span><span>  <span class="kw">let mut</span> cmd = CommandBuilder::<span class="fn">new</span>(<span class="st">"pwsh.exe"</span>);</span></div>
+                  <div class="code-line"><span class="ln">5</span><span>  cmd.<span class="fn">arg</span>(<span class="st">"-NoLogo"</span>);</span></div>
+                  <div class="code-line"><span class="ln">6</span><span>  cmd.<span class="fn">cwd</span>(cwd); <span class="cm">// opens in your active folder!</span></span></div>
+                  <div class="code-line"><span class="ln">7</span><span></span></div>
+                  <div class="code-line"><span class="ln">8</span><span>  <span class="kw">let</span> pair = native_pty_system().<span class="fn">openpty</span>(PtySize {</span></div>
+                  <div class="code-line"><span class="ln">9</span><span>    rows, cols, pixel_width: <span class="nu">0</span>, pixel_height: <span class="nu">0</span></span></div>
+                  <div class="code-line"><span class="ln">10</span><span>  })?;</span></div>
+                  <div class="code-line"><span class="ln">11</span><span>  pair.slave.<span class="fn">spawn_command</span>(cmd)?;</span></div>
+                  <div class="code-line"><span class="ln">12</span><span>}</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ═══ DRAGGABLE TOP HANDLE FOR POWERSHELL 7 DRAWER ═══ -->
+            <div id="termResizer" class="term-resizer" title="Drag to resize PowerShell 7 height">
+              <div class="term-resizer-pill"></div>
+            </div>
+
+            <!-- ═══ CUSTOM POWERSHELL 7 DRAWER (Ctrl+`) ═══ -->
+            <div id="pwshDrawer" class="pwsh-drawer" style="height: 215px;">
+              <div class="pwsh-header">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="pwsh-badge shrink-0">
+                    <!-- PowerShell 7 Emblem -->
+                    <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
+                      <rect x="1.5" y="2.5" width="17" height="15" rx="3.5" fill="#1e293b" stroke="#60cdff" stroke-width="1.3"/>
+                      <path d="M5.5 7.2L9.2 10L5.5 12.8" stroke="#60cdff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      <line x1="10.2" y1="12.8" x2="14.5" y2="12.8" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                    <span>PowerShell 7</span>
+                  </div>
+                  <span style="color: var(--win-text-muted); opacity: 0.45;">·</span>
+                  <span id="cwdPillText" class="truncate text-[11px]" style="font-family: var(--win-mono); color: var(--win-text-muted);">C:\My Projects\Fluent-Text editor</span>
+                </div>
+
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button id="btnTermClear" class="win-icon-btn !w-6 !h-6" title="Clear (cls)">
+                    <svg width="12.5" height="12.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                      <path d="M3 4h10M5.5 4V2.8h5V4M4.5 4l.7 9h5.6l.7-9"/>
+                    </svg>
+                  </button>
+                  <button id="btnTermClose" class="win-icon-btn !w-6 !h-6" title="Hide (Ctrl+`)">✕</button>
+                </div>
+              </div>
+
+              <!-- Interactive PowerShell 7 Console -->
+              <div id="pwshBody" class="pwsh-body thin-scroll">
+                <div id="pwshHistory"></div>
+                <div class="pwsh-input-line">
+                  <span id="pwshPrompt" class="pwsh-prompt"></span>
+                  <input id="pwshInput" class="pwsh-input" type="text" spellcheck="false" autocomplete="off" />
+                </div>
+              </div>
+            </div>
+
+            <!-- ═══ Compact Floating Status Pill ═══ -->
+            <div class="flex items-center justify-between px-0.5 shrink-0">
+              <div id="statusToast" class="text-[11.5px] px-1.5 transition-opacity duration-300 opacity-0" style="color: var(--win-text-sec);"></div>
+              <div class="status-pill">
+                <span class="pill-item">main</span>
+                <span class="pill-item tabular-nums">Ln 6, Col 34</span>
+                <span id="pillRatio" class="pill-item tabular-nums" title="Double-click split bar to reset 50/50">Split 54/46</span>
+                <span class="pill-item">UTF-8</span>
+                <span class="pill-item">CRLF</span>
+                <span class="pill-item font-medium" style="color: var(--win-text);">TypeScript</span>
+                <span class="w-px h-3 mx-0.5" style="background: var(--win-canvas-border);"></span>
+                <button id="pillTermBtn" class="pill-item active" title="Toggle PowerShell 7 (Ctrl+`)">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 5l3.5 3L3 11M8 11h5"/>
+                  </svg>
+                  <span>pwsh 7</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ── State ──
+    const state = {
+      theme: 'dark',
+      splitOpen: true,
+      splitRatio: 0.54,
+      termOpen: true,
+      termHeight: 215,
+      sidebarOpen: true,
+      cwd: 'C:\\My Projects\\Fluent-Text editor',
+      cmdHistory: [],
+      historyIdx: -1
+    };
+
+    const FOLDERS = [
+      { label: 'Fluent-Text editor', path: 'C:\\My Projects\\Fluent-Text editor', depth: 0, files: ['package.json', 'vite.config.ts', 'index.html', 'README.md'] },
+      { label: 'src', path: 'C:\\My Projects\\Fluent-Text editor\\src', depth: 1, files: ['main.ts'] },
+      { label: 'editor', path: 'C:\\My Projects\\Fluent-Text editor\\src\\editor', depth: 2, files: ['codemirror.ts', 'languages.ts'] },
+      { label: 'styles', path: 'C:\\My Projects\\Fluent-Text editor\\src\\styles', depth: 2, files: ['tokens.css', 'app.css'] },
+      { label: 'ui', path: 'C:\\My Projects\\Fluent-Text editor\\src\\ui', depth: 2, files: ['sidebar.ts', 'findBar.ts', 'quickOpen.ts', 'terminal.ts'] },
+      { label: 'src-tauri', path: 'C:\\My Projects\\Fluent-Text editor\\src-tauri', depth: 1, files: ['Cargo.toml', 'tauri.conf.json'] },
+      { label: 'src', path: 'C:\\My Projects\\Fluent-Text editor\\src-tauri\\src', depth: 2, files: ['lib.rs', 'main.rs', 'pty.rs'] }
+    ];
+
+    // ── DOM Refs ──
+    const elStage = document.getElementById('winStage');
+    const elSplitRow = document.getElementById('splitRow');
+    const elLeftPane = document.getElementById('leftPane');
+    const elRightPane = document.getElementById('rightPane');
+    const elDivider = document.getElementById('splitDivider');
+    const elRatioBadge = document.getElementById('ratioBadge');
+    const elLeftPct = document.getElementById('leftPctLabel');
+    const elRightPct = document.getElementById('rightPctLabel');
+    const elPillRatio = document.getElementById('pillRatio');
+    const elTermResizer = document.getElementById('termResizer');
+    const elDrawer = document.getElementById('pwshDrawer');
+    const elPwshBody = document.getElementById('pwshBody');
+    const elPwshHistory = document.getElementById('pwshHistory');
+    const elPwshPrompt = document.getElementById('pwshPrompt');
+    const elPwshInput = document.getElementById('pwshInput');
+    const elCwdPillText = document.getElementById('cwdPillText');
+    const elTreeList = document.getElementById('treeList');
+    const elToast = document.getElementById('statusToast');
+    const elSidebar = document.getElementById('sidebar');
+
+    let toastTimer;
+    function toast(msg) {
+      elToast.textContent = msg;
+      elToast.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { elToast.style.opacity = '0'; }, 2200);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // ── FEATURE 1: Draggable Split Divider ──
+    function applySplitRatio(ratio, showBadge = false) {
+      state.splitRatio = Math.max(0.20, Math.min(0.80, ratio));
+      const leftPct = Math.round(state.splitRatio * 100);
+      const rightPct = 100 - leftPct;
+      elLeftPane.style.flex = `0 0 calc(${leftPct}% - 5px)`;
+      elLeftPct.textContent = `${leftPct}%`;
+      elRightPct.textContent = `${rightPct}%`;
+      elPillRatio.textContent = `Split ${leftPct}/${rightPct}`;
+      elRatioBadge.textContent = `${leftPct}%  |  ${rightPct}%`;
+      if (showBadge) {
+        elRatioBadge.classList.add('visible');
+      }
+    }
+
+    let draggingSplit = false;
+    elDivider.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      draggingSplit = true;
+      elDivider.classList.add('dragging');
+      elDivider.setPointerCapture(e.pointerId);
+      document.body.style.cursor = 'col-resize';
+      elRatioBadge.classList.add('visible');
+    });
+
+    elDivider.addEventListener('pointermove', (e) => {
+      if (!draggingSplit) return;
+      const rect = elSplitRow.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      applySplitRatio(ratio, true);
+    });
+
+    const endSplitDrag = () => {
+      if (!draggingSplit) return;
+      draggingSplit = false;
+      elDivider.classList.remove('dragging');
+      document.body.style.cursor = '';
+      setTimeout(() => elRatioBadge.classList.remove('visible'), 350);
+    };
+    elDivider.addEventListener('pointerup', endSplitDrag);
+    elDivider.addEventListener('pointercancel', endSplitDrag);
+
+    elDivider.addEventListener('dblclick', () => {
+      applySplitRatio(0.50, true);
+      toast('Split divider reset to 50% / 50%');
+      setTimeout(() => elRatioBadge.classList.remove('visible'), 700);
+    });
+
+    function syncSplitVisibility() {
+      elDivider.classList.toggle('hidden', !state.splitOpen);
+      elRightPane.classList.toggle('hidden', !state.splitOpen);
+      elPillRatio.classList.toggle('hidden', !state.splitOpen);
+      if (!state.splitOpen) {
+        elLeftPane.style.flex = '1 1 auto';
+      } else {
+        applySplitRatio(state.splitRatio, false);
+      }
+      document.getElementById('btnToggleSplit').classList.toggle('active', state.splitOpen);
+      document.getElementById('hdrToggleSplit').textContent = `Split: ${state.splitOpen ? 'On' : 'Off'}`;
+    }
+
+    // ── FEATURE 2: Resizable PowerShell 7 Drawer + Auto-CWD ──
+    let draggingTerm = false;
+    let termStartY = 0;
+    let termStartH = 0;
+
+    elTermResizer.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      draggingTerm = true;
+      termStartY = e.clientY;
+      termStartH = state.termHeight;
+      elTermResizer.classList.add('dragging');
+      elTermResizer.setPointerCapture(e.pointerId);
+      document.body.style.cursor = 'row-resize';
+    });
+
+    elTermResizer.addEventListener('pointermove', (e) => {
+      if (!draggingTerm) return;
+      const delta = termStartY - e.clientY;
+      state.termHeight = Math.max(120, Math.min(360, termStartH + delta));
+      elDrawer.style.height = `${state.termHeight}px`;
+    });
+
+    const endTermDrag = () => {
+      if (!draggingTerm) return;
+      draggingTerm = false;
+      elTermResizer.classList.remove('dragging');
+      document.body.style.cursor = '';
+    };
+    elTermResizer.addEventListener('pointerup', endTermDrag);
+    elTermResizer.addEventListener('pointercancel', endTermDrag);
+
+    function syncTermVisibility(focusInput = false) {
+      elDrawer.classList.toggle('hidden', !state.termOpen);
+      elTermResizer.classList.toggle('hidden', !state.termOpen);
+      document.getElementById('btnToggleTerm').classList.toggle('active', state.termOpen);
+      document.getElementById('pillTermBtn').classList.toggle('active', state.termOpen);
+      document.getElementById('hdrToggleTerm').textContent = `PowerShell 7 (Ctrl+\`): ${state.termOpen ? 'On' : 'Off'}`;
+      if (state.termOpen && focusInput) {
+        setTimeout(() => elPwshInput.focus(), 30);
+      }
+    }
+
+    function renderPromptHtml(path) {
+      return `<span style="color:var(--term-prompt-ps);font-weight:600;">PS</span> <span style="color:var(--term-prompt-path);">${escapeHtml(path)}</span><span style="color:var(--win-text-muted);">&gt; </span>`;
+    }
+
+    function appendTermLine(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      elPwshHistory.appendChild(div);
+      elPwshBody.scrollTop = elPwshBody.scrollHeight;
+    }
+
+    function setActiveFolder(folderPath) {
+      if (state.cwd === folderPath) return;
+      state.cwd = folderPath;
+      elCwdPillText.textContent = folderPath;
+      elPwshPrompt.innerHTML = renderPromptHtml(folderPath);
+      renderTree();
+    }
+
+    function runSimulatedCommand(raw) {
+      const cmd = raw.trim();
+      appendTermLine(`${renderPromptHtml(state.cwd)}<span style="color:var(--term-cmd);">${escapeHtml(raw)}</span>`);
+      if (!cmd) return;
+
+      state.cmdHistory.push(cmd);
+      state.historyIdx = state.cmdHistory.length;
+
+      const lower = cmd.toLowerCase();
+      if (lower === 'cls' || lower === 'clear') {
+        elPwshHistory.innerHTML = '';
+        return;
+      }
+      if (lower === 'pwd') {
+        appendTermLine(`<div style="margin:3px 0 6px;"><div style="color:var(--win-text-muted);">Path</div><div style="color:var(--win-text-muted);">----</div><div>${escapeHtml(state.cwd)}</div></div>`);
+        return;
+      }
+      if (lower === 'ls' || lower === 'dir' || lower === 'gci') {
+        const entry = FOLDERS.find(f => f.path.toLowerCase() === state.cwd.toLowerCase()) || FOLDERS[0];
+        const subDirs = FOLDERS.filter(f => f.path.startsWith(entry.path + '\\') && !f.path.slice(entry.path.length + 1).includes('\\'));
+        let out = `<div style="margin:3px 0 6px;">`;
+        out += `<div style="color:var(--win-text-muted);">Mode      Length  Name</div>`;
+        out += `<div style="color:var(--win-text-muted);">----      ------  ----</div>`;
+        subDirs.forEach(d => {
+          out += `<div>d----             <span style="color:var(--term-accent-info);font-weight:500;">${escapeHtml(d.label)}\\</span></div>`;
+        });
+        entry.files.forEach((f, i) => {
+          out += `<div>-a---  ${String((i + 2) * 1420).padStart(9, ' ')}  ${escapeHtml(f)}</div>`;
+        });
+        out += `</div>`;
+        appendTermLine(out);
+        return;
+      }
+      if (lower.startsWith('cd ') || lower.startsWith('set-location ')) {
+        const arg = cmd.split(/\s+/).slice(1).join(' ').replace(/^["']|["']$/g, '');
+        if (arg === '..') {
+          const parts = state.cwd.split('\\');
+          if (parts.length > 3) {
+            parts.pop();
+            setActiveFolder(parts.join('\\'), false);
+          }
+          return;
+        }
+        const match = FOLDERS.find(f =>
+          f.label.toLowerCase() === arg.toLowerCase() ||
+          f.path.toLowerCase().endsWith('\\' + arg.toLowerCase())
+        );
+        if (match) {
+          setActiveFolder(match.path, false);
+        } else {
+          appendTermLine(`<div style="color:var(--term-accent-err);margin:2px 0 6px;">Set-Location: Cannot find path '${escapeHtml(arg)}'</div>`);
+        }
+        return;
+      }
+      if (lower === 'pwsh --version' || lower === '$psversiontable') {
+        appendTermLine(`<div style="color:var(--term-accent-ok);margin:2px 0 6px;">PowerShell 7.5.x (Native ConPTY in Fluent Text Editor)</div>`);
+        return;
+      }
+      if (lower === 'git status') {
+        appendTermLine(`<div style="margin:3px 0 6px;">On branch <span style="color:var(--term-accent-ok);">main</span><br/><span style="color:var(--term-accent-warn);">modified:</span>   src/main.ts<br/><span style="color:var(--term-accent-warn);">modified:</span>   src-tauri/src/lib.rs</div>`);
+        return;
+      }
+      if (lower === 'cargo check') {
+        appendTermLine(`<div style="margin:3px 0 6px;"><span style="color:var(--term-accent-ok);font-weight:600;">    Finished</span> dev profile [unoptimized + debuginfo] target(s) in 1.42s</div>`);
+        return;
+      }
+      if (lower === 'help') {
+        appendTermLine(`<div style="margin:3px 0 6px;color:var(--term-accent-info);">Interactive preview commands: ls, pwd, cd &lt;folder&gt;, cd .., git status, cargo check, pwsh --version, cls</div>`);
+        return;
+      }
+      appendTermLine(`<div style="margin:2px 0 6px;color:var(--win-text-muted);">Preview mode executed: "${escapeHtml(cmd)}" (in the real app this runs directly in your installed PowerShell 7!)</div>`);
+    }
+
+    elPwshBody.addEventListener('click', () => elPwshInput.focus());
+    elPwshInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = elPwshInput.value;
+        elPwshInput.value = '';
+        runSimulatedCommand(val);
+      } else if (e.key === 'ArrowUp' && state.cmdHistory.length > 0) {
+        e.preventDefault();
+        state.historyIdx = Math.max(0, state.historyIdx - 1);
+        elPwshInput.value = state.cmdHistory[state.historyIdx];
+      } else if (e.key === 'ArrowDown' && state.cmdHistory.length > 0) {
+        e.preventDefault();
+        state.historyIdx = Math.min(state.cmdHistory.length, state.historyIdx + 1);
+        elPwshInput.value = state.cmdHistory[state.historyIdx] || '';
+      }
+    });
+
+    // ── Sidebar Tree ──
+    function renderTree() {
+      elTreeList.innerHTML = FOLDERS.map(f => {
+        const active = f.path === state.cwd ? 'selected' : '';
+        const pad = 8 + f.depth * 14;
+        return `
+          <div class="tree-row ${active}" style="padding-left:${pad}px;" data-folder-path="${escapeHtml(f.path)}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="shrink-0">
+              <path d="M1.8 4.2A1.3 1.3 0 0 1 3.1 2.9h3l1.3 1.3h5.5a1.3 1.3 0 0 1 1.3 1.3v6.8a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3V4.2z" fill="#E5A93B"/>
+              <path d="M1.8 5.6h12.4v6.7a1.3 1.3 0 0 1-1.3 1.3H3.1a1.3 1.3 0 0 1-1.3-1.3V5.6z" fill="#F4C152"/>
+            </svg>
+            <span class="truncate">${escapeHtml(f.label)}</span>
+          </div>`;
+      }).join('');
+
+      elTreeList.querySelectorAll('[data-folder-path]').forEach(row => {
+        row.addEventListener('click', () => {
+          setActiveFolder(row.dataset.folderPath, true);
+        });
+      });
+    }
+
+    // ── Theme & Global Wiring ──
+    function syncTheme() {
+      elStage.dataset.theme = state.theme;
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        const active = btn.dataset.themeBtn === state.theme;
+        btn.style.background = active ? 'var(--primary)' : 'transparent';
+        btn.style.color = active ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+      });
+    }
+
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.addEventListener('click', () => { state.theme = btn.dataset.themeBtn; syncTheme(); });
+    });
+
+    const toggleSplit = () => { state.splitOpen = !state.splitOpen; syncSplitVisibility(); };
+    const toggleTerm = () => { state.termOpen = !state.termOpen; syncTermVisibility(true); };
+
+    document.getElementById('btnToggleSplit').addEventListener('click', toggleSplit);
+    document.getElementById('hdrToggleSplit').addEventListener('click', toggleSplit);
+    document.getElementById('btnToggleTerm').addEventListener('click', toggleTerm);
+    document.getElementById('hdrToggleTerm').addEventListener('click', toggleTerm);
+    document.getElementById('pillTermBtn').addEventListener('click', toggleTerm);
+    document.getElementById('btnTermClose').addEventListener('click', () => { state.termOpen = false; syncTermVisibility(); });
+    document.getElementById('btnTermClear').addEventListener('click', () => { elPwshHistory.innerHTML = ''; elPwshInput.focus(); });
+    document.getElementById('btnToggleSidebar').addEventListener('click', () => {
+      state.sidebarOpen = !state.sidebarOpen;
+      elSidebar.classList.toggle('collapsed', !state.sidebarOpen);
+      document.getElementById('btnToggleSidebar').classList.toggle('active', state.sidebarOpen);
+    });
+
+    // Global Ctrl+` & Ctrl+\ shortcuts
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === '`' || e.code === 'Backquote')) {
+        e.preventDefault();
+        toggleTerm();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+        e.preventDefault();
+        toggleSplit();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        state.sidebarOpen = !state.sidebarOpen;
+        elSidebar.classList.toggle('collapsed', !state.sidebarOpen);
+        document.getElementById('btnToggleSidebar').classList.toggle('active', state.sidebarOpen);
+      }
+    });
+
+    // ── Init ──
+    syncTheme();
+    renderTree();
+    applySplitRatio(0.54, false);
+    syncSplitVisibility();
+    syncTermVisibility(false);
+
+    elPwshPrompt.innerHTML = renderPromptHtml(state.cwd);
+    appendTermLine(`${renderPromptHtml(state.cwd)}<span style="color:var(--term-cmd);">git status</span>`);
+    appendTermLine(`<div style="margin:2px 0 6px;">On branch <span style="color:var(--term-accent-ok);">main</span><br/>nothing to commit, working tree clean</div>`);
+  </script>
+</body>
+</html>

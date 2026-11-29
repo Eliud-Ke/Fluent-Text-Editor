@@ -1,0 +1,8 @@
+node_modules
+dist
+src-tauri/target
+shell-ext/target
+FluentTextEditor.exe
+*.log
+.DS_Store
+Thumbs.db
